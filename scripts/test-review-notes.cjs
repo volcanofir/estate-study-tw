@@ -23,7 +23,7 @@ for(const dir of ['public/learn','docs/learn']){
    n++;if(q.ans==='#')gifts++;if(q.ans.length>1)multiple++
   }
  }
- assert.equal(data.reviewed.length,53);assert.equal(new Set(data.reviewed).size,53);for(const subj of [1,2])for(let i=1;i<=25;i++)assert(data.reviewed.includes("115"+subj+"q"+i));assert(read("study.html").includes("review-115.js?v=20261229"));assert.equal(n,1100);assert.equal(Object.keys(data.reviewNotes).length,n);assert.equal(opts,4400);assert.equal(gifts,5);assert.equal(multiple,2)
+ assert.equal(data.reviewed.length,100);assert.equal(new Set(data.reviewed).size,100);for(const subj of [1,2,3,4])for(let i=1;i<=25;i++)assert(data.reviewed.includes("115"+subj+"q"+i));assert(read("study.html").includes("review-115.js?v=20261229-2"));assert.equal(n,1100);assert.equal(Object.keys(data.reviewNotes).length,n);assert.equal(opts,4400);assert.equal(gifts,5);assert.equal(multiple,2)
  for(const f of ['review-sources.js',...Array.from({length:5},(_,i)=>'review-'+i+'.js')])assert(read('study.html').includes(f+'?v=20261228-2'))
  console.log(dir,{questions:n,options:opts,statuteComparisons:refs,gifts,multiple})
 }
