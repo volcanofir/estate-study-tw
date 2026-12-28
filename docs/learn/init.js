@@ -1,0 +1,6 @@
+seed()
+document.body.classList.toggle('night',!!d.prefs.night)
+home()
+sync()
+window.addEventListener('pageshow',()=>{if(page===5&&day()!==initialDay){initialDay=day();home()}})
+let initialDay=day()

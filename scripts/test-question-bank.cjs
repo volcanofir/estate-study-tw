@@ -1,0 +1,60 @@
+// Run with node scripts/test-question-bank.cjs [path to built learn directory].
+// Only use an isolated DOM stub and in-memory attempts. Never sync test results.
+const path=require('path')
+process.chdir(process.argv[2]||path.join(__dirname,'../public/learn'))
+const fs=require('fs'),vm=require('vm'),assert=require('assert')
+const els={},noop=()=>{},element=q=>els[q]??={innerHTML:'',classList:{toggle:noop},addEventListener:noop,close:noop}
+let ctx=vm.createContext({console,assert,document:{querySelector:element,querySelectorAll:()=>[],body:element('body'),addEventListener:noop},window:{addEventListener:noop},localStorage:{getItem:()=>null,setItem:noop},scrollY:0,scrollTo:noop,setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,location:{origin:'https://example.org'},navigator:{},Intl,fs})
+for(let m of fs.readFileSync('study.html','utf8').matchAll(/<script src="([^"?]+)/g)){
+ if(m[1]==='init.js')continue
+ vm.runInContext(fs.readFileSync(m[1],'utf8'),ctx,{filename:m[1]})
+}
+vm.runInContext(`
+seed()
+assert.equal(mc.length,1100)
+const todo=mc.filter(o=>!optionNotes[o.id])
+assert.equal(todo.length,0,'Missing notes: '+todo.map(o=>o.id).join(','));assert.equal(Object.keys(legacy).length,1000)
+let n=0,gifts=0,changed=0,links=0
+for(let o of mc){
+ if(o.y===106)assert(fs.existsSync('scan/'+o.k+'-'+o.n+'.png'))
+ if(!optionNotes[o.id])continue
+ let a=optionNotes[o.id]
+ assert.equal(a.length,4,o.id)
+ assert(a.every(v=>v.trim().length>0),o.id)
+ assert.equal(new Set(a).size,4,o.id)
+ d.session={ids:[o.id],at:0,answers:{[o.id]:'A'}}
+ renderQ()
+ let h=out.innerHTML
+ assert.equal(h.split('choice-explain').length,5,o.id)
+ assert(!/undefined|待補|尚未補/.test(h),o.id)
+ if(o.ans==='#'){assert(h.includes('送分題'));gifts++}
+ if(o.ans==='BC')assert(h.includes('B 或 C'))
+ if(h.includes('新舊規定與提醒'))changed++
+ if(h.includes('修法沿革'))links++
+ n++
+}
+ assert.equal(gifts,5);console.log({n,gifts,changed,links})
+for(let c of groupDefs.slice(0,-3)){
+ lawChoose(c.id)
+ let total=selectedQuestions().length
+ if(!total)continue
+ for(let size of [30,60,100,0]){
+  startLaw(size)
+  assert.equal(d.session.ids.length,Math.min(total,size||total))
+  assert.equal(new Set(d.session.ids).size,d.session.ids.length)
+  assert(out.innerHTML.includes('pick('))
+  assert(!out.innerHTML.includes('choice-explain'))
+ }
+}
+lawChoose('civil');startLaw(0);assert.equal(d.session.ids.length,265)
+lawChoose('all');lawFilter('新舊法提醒');assert.equal(filteredLaw().length,changed)
+startLaw(0);pick('A');assert(out.innerHTML.includes('choice-explain'))
+let o=byId['1131q19']
+begin([o],false);pick('B');assert(d.attempts[o.id].ok)
+begin([o],false);pick('C');assert(d.attempts[o.id].ok)
+for(let j=0;j<2;j++){begin([o],false);pick('A')}
+assert(groupQuestions('repeat').includes(o))
+begin([o],true);pick('A');assert(!out.innerHTML.includes('choice-explain'));d.session.finished=true;renderQ();assert(out.innerHTML.includes('choice-explain'))
+begin([byId['1082q11']],false);pick('B');assert(!d.attempts['1082q11'])
+console.log('flow OK')
+`,ctx)
