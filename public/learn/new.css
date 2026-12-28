@@ -16,3 +16,6 @@ nav button:nth-child(6){order:-3}nav button{padding:8px;gap:5px}nav{gap:4px}.met
 .choice-explain p:last-child{margin-bottom:0}
 .choice-explain .choice-text{border-bottom:1px solid #98a7b352;padding-bottom:10px}
 .tabs a{display:inline-flex;min-height:44px;align-items:center}
+
+/* Per-option explanation: optional statute text kept collapsible for phone readability. */
+.review-focus{margin:12px 0}.review-focus p{line-height:1.75;margin:8px 0 0}.review-evidence{border-top:1px solid #dedfe7;margin-top:12px;padding-top:10px;font-size:.88em}.review-evidence summary{cursor:pointer;color:#4055bc;font-weight:600;line-height:1.55}.review-evidence p{margin:8px 0;line-height:1.7;white-space:pre-line;color:inherit}.review-evidence a{overflow-wrap:anywhere}

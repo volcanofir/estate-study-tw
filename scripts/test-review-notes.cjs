@@ -1,0 +1,29 @@
+// Full coverage, preserved original keys, correct references, and rendered detail.
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert')
+const root=path.join(__dirname,'..')
+for(const dir of ['public/learn','docs/learn']){
+ const p=path.join(root,dir),read=f=>fs.readFileSync(path.join(p,f),'utf8')
+ const c=vm.createContext({console})
+ for(const f of ['bank.js','review-sources.js',...Array.from({length:5},(_,i)=>'review-'+i+'.js')])vm.runInContext(read(f),c)
+ const data=JSON.parse(vm.runInContext('JSON.stringify({papers,reviewNotes,reviewLawTexts})',c))
+ let n=0,opts=0,refs=0,gifts=0,multiple=0
+ for(const [p,paper] of Object.entries(data.papers)){
+  for(let i=0;i<paper.qs.length;i++){
+   const id=p+'q'+(i+1),q=paper.qs[i],r=data.reviewNotes[id]
+   assert(r,id);assert(r[0].trim().length>0,id);assert.equal(r[1].length,4,id)
+   assert.equal(new Set(r[1].map(a=>a[0])).size,4,id)
+   for(const [reason,source] of r[1]){
+    assert(reason.trim().length>=25,id)
+    if(source!==null){
+     assert(Number.isInteger(source),id);const e=data.reviewLawTexts[source]
+     assert(e&&e.length===4&&e[2].length>0&&e[3].startsWith('https://law.moj.gov.tw/'),id);refs++
+    }
+    opts++
+   }
+   n++;if(q.ans==='#')gifts++;if(q.ans==='BC')multiple++
+  }
+ }
+ assert.equal(n,1100);assert.equal(Object.keys(data.reviewNotes).length,n);assert.equal(opts,4400);assert.equal(gifts,5);assert.equal(multiple,1)
+ for(const f of ['review-sources.js',...Array.from({length:5},(_,i)=>'review-'+i+'.js')])assert(read('study.html').includes(f+'?v=20261228-2'))
+ console.log(dir,{questions:n,options:opts,statuteComparisons:refs,gifts,multiple})
+}

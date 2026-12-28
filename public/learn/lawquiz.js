@@ -136,7 +136,7 @@ function weakDashboard(){
 
 const lawCodes={...Object.fromEntries(passages.map(a=>[a[1],a[0]])),不動產估價師法:'D0060076',不動產經紀業管理條例施行細則:'D0060068',消費者保護法施行細則:'J0170002'}
 function optionPanel(o){
- const a=optionNotes[o.id],r=legacy[o.id],s=d.session
+ const a=optionNotes[o.id],r=legacy[o.id],s=d.session,review=typeof reviewNotes!=='undefined'?reviewNotes[o.id]:null
  if(!a)return '<p>本題請核對原卷和當年答案。</p>'
  let source=''
  if(r){
@@ -150,8 +150,10 @@ function optionPanel(o){
   if(r[6])source+='<div class="note"><b>新舊規定與提醒 · 115 年 12 月</b><p>'+esc(r[6])+'</p></div>'
  }
  const next=s&&s.ids[s.at]===o.id&&s.at+1<s.ids.length?'<button class="primary wide gap" onclick="moveQ(1)">下一題 →</button>':''
- return section(4,'A–D 逐項詳解',source+'<small>依年度答案整理。問「何者錯誤」時，符合題意的選項就是錯誤敘述。</small>'+[...'ABCD'].map((v,i)=>{
+ return section(4,'A–D 逐項詳解',source+(review?'<div class="note review-focus"><b>解題思路</b><p>'+esc(review[0])+'</p></div>':'')+'<small>以考選部年度答案評分，包含否定式問法。條文對讀是現行資料與該選項的相關內容，非逐年法規核驗；歷屆作答另須核對當時版本。</small>'+[...'ABCD'].map((v,i)=>{
   const valid=o.ans.includes(v),gift=o.ans==='#',mine=s?.answers?.[o.id]===v
-  return '<div class="choice-explain"><div class="row"><b>'+v+' 選項'+(mine?' · 你的選擇':'')+'</b><span class="answer-status '+(gift?'':valid?'answer-good':'answer-bad')+'">'+(gift?'送分題':valid?'符合題意':'不符合題意')+'</span></div>'+(o.y!==106&&o.z[i+1]?'<p class="choice-text">'+esc(o.z[i+1])+'</p>':'')+'<p>'+esc(a[i])+'</p></div>'
- }).join('')+'<small>解析由築學整理。若有修法或爭議，請對照考選部原卷、答案及法規沿革。</small>'+next)
+  const detail=review?.[1]?.[i], law=detail&&detail[1]!=null?reviewLawTexts[detail[1]]:null
+  const evidence=law?'<details class="review-evidence"><summary>條文對讀 · '+esc(law[0])+' 第 '+esc(law[1])+' 條</summary><p>'+esc(law[2])+'</p>'+link(law[3],'查看完整條文')+'</details>':''
+  return '<div class="choice-explain"><div class="row"><b>'+v+' 選項'+(mine?' · 你的選擇':'')+'</b><span class="answer-status '+(gift?'':valid?'answer-good':'answer-bad')+'">'+(gift?'送分題':valid?'符合題意':'不符合題意')+'</span></div>'+(o.y!==106&&o.z[i+1]?'<p class="choice-text">'+esc(o.z[i+1])+'</p>':'')+'<p>'+esc(detail?detail[0]:a[i])+'</p>'+evidence+'</div>'
+ }).join('')+'<small>解析由築學依原題、年度答案及站內法規資料整理。部分詳解為資料輔助增補，尚未逐項核驗歷年法規。若有修法或爭議，請對照考選部原卷、答案及法規沿革。</small>'+next)
 }

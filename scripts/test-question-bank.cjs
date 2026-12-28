@@ -26,6 +26,13 @@ for(let o of mc){
  renderQ()
  let h=out.innerHTML
  assert.equal(h.split('choice-explain').length,5,o.id)
+ const revision=reviewNotes[o.id]
+ assert(revision&&h.includes(esc(revision[0])),o.id+' review guide')
+ for(const [detail,source] of revision[1]){
+  assert(h.includes(esc(detail)),o.id+' option detail')
+  if(source!==null)assert(h.includes(esc(reviewLawTexts[source][2])),o.id+' cited passage')
+ }
+
  assert(!/undefined|待補|尚未補/.test(h),o.id)
  if(o.ans==='#'){assert(h.includes('送分題'));gifts++}
  if(o.ans==='BC')assert(h.includes('B 或 C'))
