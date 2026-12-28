@@ -143,7 +143,7 @@ const lawCodes={...Object.fromEntries(passages.map(a=>[a[1],a[0]])),不動產估
 function optionPanel(o){
  const a=optionNotes[o.id],r=legacy[o.id],s=d.session,review=typeof reviewNotes!=='undefined'?reviewNotes[o.id]:null
  if(!a)return '<p>本題請核對原卷和當年答案。</p>'
- let source='<p class="tag">學習狀態：'+mastery(o)+'</p>'+(((typeof independentlyReviewed115!=='undefined'&&independentlyReviewed115.has(o.id))||(typeof independentlyReviewed114!=='undefined'&&independentlyReviewed114.has(o.id)))?'<p class="tag">詳解：已逐題校訂</p>':'<p class="tag">詳解：既有解析 · 待逐項複核</p>')
+ let source='<p class="tag">學習狀態：'+mastery(o)+'</p>'+(((typeof independentlyReviewed115!=='undefined'&&independentlyReviewed115.has(o.id))||(typeof independentlyReviewed114!=='undefined'&&independentlyReviewed114.has(o.id))||(typeof independentlyReviewed113!=='undefined'&&independentlyReviewed113.has(o.id)))?'<p class="tag">詳解：已逐題校訂</p>':'<p class="tag">詳解：既有解析 · 待逐項複核</p>')
  if(revisionFlags[o.id]?.length){source+='<div class="note"><b>法規版本核對提醒</b><p>相關條文於考試同年度或之後有公布異動。未必改變本題答案；歷屆評分依當年更正清冊。新法是否生效須查沿革。</p>'+revisionFlags[o.id].map(([law,num,date,url])=>'<p>'+esc(law)+' 第 '+esc(num)+' 條 · '+esc(date)+' '+link(url,'查閱版本')+'</p>').join('')+(revisionFlags[o.id].some(x=>x[0]==='民法'&&x[1]==='1223')?'<p>115年8月17日公布修正第1223條，明定公布六個月後施行；115年12月28日仍適用原特留分規定。此處引用生效中的舊條文。</p>':'')+'</div>'}
  if(r){
   const m=r[0].match(/^(.+?)第(\d+)(?:(?:條?之|-)(\d+))?/)
