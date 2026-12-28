@@ -36,7 +36,7 @@ for(let o of mc){
 
  assert(!/undefined|待補|尚未補/.test(h),o.id)
  if(o.ans==='#'){assert(h.includes('送分題'));gifts++}
- if(o.ans==='BC')assert(h.includes('B 或 C'))
+ if(o.ans.length>1)assert(h.includes(o.ans.split('').join(' 或 ')))
  if(h.includes('新舊規定與提醒'))changed++
  if(h.includes('修法沿革'))links++
  n++
@@ -55,7 +55,7 @@ for(let c of groupDefs.slice(0,-3)){
  }
 }
 lawChoose('civil');startLaw(0);assert.equal(d.session.ids.length,265)
-lawChoose('all');lawFilter('新舊法提醒');assert.equal(filteredLaw().length,changed)
+lawChoose('all');lawFilter('新舊法提醒');assert.equal(filteredLaw().length,mc.filter(needsVersion).length)
 startLaw(0);pick('A');assert(out.innerHTML.includes('choice-explain'))
 let o=byId['1131q19']
 begin([o],false);pick('B');assert(d.attempts[o.id].ok)
@@ -64,5 +64,13 @@ for(let j=0;j<2;j++){begin([o],false);pick('A')}
 assert(groupQuestions('repeat').includes(o))
 begin([o],true);pick('A');assert(!out.innerHTML.includes('choice-explain'));d.session.finished=true;renderQ();assert(out.innerHTML.includes('choice-explain'))
 begin([byId['1082q11']],false);pick('B');assert(!d.attempts['1082q11'])
-console.log('flow OK')
+let corrected=byId['1152q24']
+assert.equal(corrected.ans,'CD')
+for(let answer of ['C','D']){begin([corrected],false);pick(answer);assert(d.attempts[corrected.id].ok)}
+let m=byId['1131q19'];d.attempts[m.id].mastery=2;d.attempts[m.id].masteryDay=shiftDate(day(),-1)
+begin([m],false);pick('B');assert.equal(mastery(m),'已精熟');assert(!groupQuestions('repeat').includes(m))
+begin([m],false);pick('B');assert.equal(d.attempts[m.id].mastery,3)
+begin([m],false);pick('A');assert.equal(mastery(m),'待加強');assert(groupQuestions('repeat').includes(m))
+assert.equal(mc.filter(o=>needsVersion(o)).length,80)
+console.log('flow OK; corrected key and mastery OK')
 `,ctx)

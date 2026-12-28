@@ -99,7 +99,7 @@ function pausedPanel(){
  return '<button class="list wide" onclick="resumePaused('+i+')"><b>'+esc(name||short[first?.s]||'歷屆試題')+'</b><small>已答 '+Object.keys(s.answers||{}).length+' / '+s.ids.length+' 題 · 繼續練習</small></button>'
  }).join('')+'</div>'
 }
-function record(o,x){if(o.ans==='#')return;let a=d.attempts[o.id]||={n:0,r:0};a.n++;a.ok=!!x&&o.ans.includes(x);a.r+=+a.ok;a.pick=x;a.time=Date.now();tick(o.id,a.ok)}
+function record(o,x){if(o.ans==='#')return;let a=d.attempts[o.id]||={n:0,r:0};a.n++;a.ok=!!x&&o.ans.includes(x);a.r+=+a.ok;a.pick=x;a.time=Date.now();const today=day();if(!a.ok){a.mastery=0;a.masteryDay=today}else if(a.masteryDay!==today){a.mastery=Math.min(3,(a.mastery||0)+1);a.masteryDay=today}tick(o.id,a.ok)}
 function clock(){let s=d.session;if(!s?.end||page!==4||!$('#clock'))return clearInterval(ticker)
 let sec=Math.ceil((s.end-Date.now())/1000);if(sec<=0)return submit();$('#clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function renderQ(){header(4);let s=d.session,o=byId[s.ids[s.at]],x=s.answers[o.id],p=papers[o.k],show=s.finished||(!s.end&&x),timed=s.end&&!s.finished

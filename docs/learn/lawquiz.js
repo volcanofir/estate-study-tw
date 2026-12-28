@@ -60,11 +60,16 @@ const groupDefs=[
  ...categories,
  {id:'mistakes',name:'曾經答錯',mark:'錯'},
  {id:'repeat',name:'反覆答錯（2 次以上）',mark:'弱'},
- {id:'saved',name:'已收藏試題',mark:'藏'}
+ {id:'saved',name:'已收藏試題',mark:'藏'},
+ {id:'mastered',name:'已精熟（跨日答對3次）',mark:'熟'},
+ {id:'learning',name:'待精熟',mark:'練'}
 ]
 function mistakes(o){let a=d.attempts[o.id];return a?Math.max(0,a.n-a.r):0}
-function groupQuestions(id){return mc.filter(o=>id==='all'||(id==='mistakes'?mistakes(o)>0:id==='repeat'?mistakes(o)>=2:id==='saved'?d.book[o.id]:o.lawGroup===id))}
-function qStats(a){let v=a.reduce((s,o)=>{let x=d.attempts[o.id];if(x){s.n+=x.n;s.r+=x.r;s.done++}if(mistakes(o)>=2)s.repeat++;return s},{n:0,r:0,done:0,repeat:0});return {...v,p:v.n?Math.round(v.r*100/v.n):null}}
+function mastery(o){const a=d.attempts[o.id];return o.ans==='#'?'送分題':!a?'未練習':!a.ok?'待加強':(a.mastery||0)>=3?'已精熟':(a.mastery||0)>=2?'已熟悉':'複習中'}
+function needsVersion(o){return !!(legacy[o.id]?.[6]||revisionFlags[o.id]?.length)}
+function activeMistakes(o){return mastery(o)==='已精熟'?0:mistakes(o)}
+function groupQuestions(id){return mc.filter(o=>id==='all'||(id==='mistakes'?mistakes(o)>0:id==='repeat'?activeMistakes(o)>=2:id==='saved'?d.book[o.id]:id==='mastered'?mastery(o)==='已精熟':id==='learning'?o.ans!=='#'&&mastery(o)!=='已精熟':o.lawGroup===id))}
+function qStats(a){let v=a.reduce((s,o)=>{let x=d.attempts[o.id];if(x){s.n+=x.n;s.r+=x.r;s.done++}if(activeMistakes(o)>=2)s.repeat++;return s},{n:0,r:0,done:0,repeat:0});return {...v,p:v.n?Math.round(v.r*100/v.n):null}}
 const fineTopics=[
  ['夫妻財產',/夫妻|婚前財產|婚後財產|剩餘財產/],['繼承與特留分',/繼承|特留分|歸扣|遺囑|遺贈/],
  ['行為能力與意思表示',/行為能力|輔助宣告|監護宣告|意思表示|詐欺|脅迫|未成年/],
@@ -97,15 +102,15 @@ function qTopic(o){
 }
 const typePools=new Map()
 for(let o of mc){let name=qTopic(o),key=o.lawGroup+':'+name;if(!typePools.has(key))typePools.set(key,{key,name,law:o.lawGroup,qs:[]});typePools.get(key).qs.push(o)}
-function weakTypes(){return [...typePools.values()].map(t=>({...t,...qStats(t.qs),wrong:t.qs.reduce((n,o)=>n+mistakes(o),0)})).filter(t=>t.wrong>=2).sort((a,b)=>b.wrong-a.wrong||a.p-b.p)}
+function weakTypes(){return [...typePools.values()].map(t=>({...t,...qStats(t.qs),wrong:t.qs.reduce((n,o)=>n+activeMistakes(o),0)})).filter(t=>t.wrong>=2).sort((a,b)=>b.wrong-a.wrong||a.p-b.p)}
 let lawMode='all',lawOrder='weak',lawSelected='all'
 function lawDashboard(){
  header(1);lawMode='all'
  let rows=groupDefs.slice(1,1+categories.length),stat=qStats(mc)
  out.innerHTML=titlebar('選擇題題庫','106–115 年 · '+mc.length+' 題 · 每題附 A–D 解析')+
  '<div class="box"><div class="row"><strong>全部考題</strong><button class="primary" onclick="lawChoose(\'all\')">開始練習</button></div><div class="law-metrics"><span>總題數 <b>'+mc.length+'</b></span><span>作答次數 <b>'+stat.n+'</b></span><span>答對率 <b>'+(stat.p===null?'—':stat.p+'%')+'</b></span></div><progress value="'+stat.done+'" max="'+mc.length+'"></progress><small>已作答 '+stat.done+' 題・5 題送分不計答對率</small></div>'+
- `<button class="wide list" onclick="lawChoose('all');lawFilter('新舊法提醒')">新舊法提醒與考題爭點　·　${mc.filter(o=>legacy[o.id]?.[6]).length} 題　›</button>`+
- '<div class="box"><div class="row"><h3>加強弱點</h3><button onclick="weakDashboard()">常錯題型</button></div><div class="law-quick">'+['mistakes','repeat','saved'].map(g=>'<button onclick="lawChoose(\''+g+'\')"><b>'+groupQuestions(g).length+'</b><span>'+groupDefs.find(x=>x.id===g).name+'</span></button>').join('')+'</div></div>'+
+ `<button class="wide list" onclick="lawChoose('all');lawFilter('新舊法提醒')">新舊法提醒與考題爭點　·　${mc.filter(needsVersion).length} 題　›</button>`+
+ '<div class="box"><div class="row"><h3>加強弱點</h3><button onclick="weakDashboard()">常錯題型</button></div><div class="law-quick">'+['mistakes','repeat','saved','mastered','learning'].map(g=>'<button onclick="lawChoose(\''+g+'\')"><b>'+groupQuestions(g).length+'</b><span>'+groupDefs.find(x=>x.id===g).name+'</span></button>').join('')+'</div></div>'+
  (d.session&&!d.session.finished?'<button class="primary wide gap" onclick="renderQ()">接續上次作答</button>':'')+pausedPanel()+
  '<div class="box"><div class="row"><h3>各法規專項練習</h3>'+select('排序',[['normal','法規順序'],['weak','弱點優先'],['size','題數最多']],lawOrder,'lawOrder=this.value;lawDashboard()')+'</div><p class="muted">依解析法源及題幹歸入主要法規，跨法規題只計入一類。其他題目仍保留在總題庫。</p>'+
  (lawOrder==='size'?rows.sort((a,b)=>groupQuestions(b.id).length-groupQuestions(a.id).length):lawOrder==='weak'?rows.sort((a,b)=>{let x=qStats(groupQuestions(a.id)),y=qStats(groupQuestions(b.id));return (x.p??101)-(y.p??101)||y.n-x.n}):rows).map((c,i)=>lawRow(c,groupQuestions(c.id),i)).join('')+'</div>'+
@@ -123,14 +128,14 @@ function lawChoose(id){
 }
 function lawFilter(t){
  lawMode=t;let a=filteredLaw(),stat=qStats(a)
- $('#law-options').innerHTML='<div class="tabs">'+['全部題目','未練習','曾答錯','反覆答錯','新舊法提醒'].filter(x=>x!=='新舊法提醒'||selectedQuestions().some(o=>legacy[o.id]?.[6])).map(x=>'<button class="'+(t===x?'active':'')+'" onclick="lawFilter(\''+x+'\')">'+x+'</button>').join('')+'</div><p>目前 '+a.length+' 題 · 答對率 '+(stat.p===null?'—':stat.p+'%')+'</p><h3>選擇本次題數</h3><small>點擊題數直接開始作答。</small><div class="law-counts">'+[30,60,100,0].map(n=>'<button class="law-size" onclick="startLaw('+n+')" '+(!a.length?'disabled':'')+'><b>'+(n||'全部')+'</b><span>實際 '+(n?Math.min(n,a.length):a.length)+' 題</span></button>').join('')+'</div>'+(!a.length?'<p>此範圍目前沒有題目，請切換篩選條件。</p>':'')
+ $('#law-options').innerHTML='<div class="tabs">'+['全部題目','未練習','曾答錯','反覆答錯','待精熟','已精熟','避開修法提示','新舊法提醒'].filter(x=>x!=='新舊法提醒'||selectedQuestions().some(needsVersion)).map(x=>'<button class="'+(t===x?'active':'')+'" onclick="lawFilter(\''+x+'\')">'+x+'</button>').join('')+'</div><p>目前 '+a.length+' 題 · 答對率 '+(stat.p===null?'—':stat.p+'%')+'</p><h3>選擇本次題數</h3><small>點擊題數直接開始作答。「避開修法提示」只排除已標記的題目，不代表其餘皆已核驗歷年版本。</small><div class="law-counts">'+[30,60,100,0].map(n=>'<button class="law-size" onclick="startLaw('+n+')" '+(!a.length?'disabled':'')+'><b>'+(n||'全部')+'</b><span>實際 '+(n?Math.min(n,a.length):a.length)+' 題</span></button>').join('')+'</div>'+(!a.length?'<p>此範圍目前沒有題目，請切換篩選條件。</p>':'')
 }
-function filteredLaw(){return selectedQuestions().filter(o=>lawMode==='未練習'?!d.attempts[o.id]:lawMode==='曾答錯'?mistakes(o)>0:lawMode==='反覆答錯'?mistakes(o)>=2:lawMode==='新舊法提醒'?!!legacy[o.id]?.[6]:true)}
+function filteredLaw(){return selectedQuestions().filter(o=>lawMode==='未練習'?!d.attempts[o.id]:lawMode==='曾答錯'?mistakes(o)>0:lawMode==='反覆答錯'?activeMistakes(o)>=2:lawMode==='待精熟'?o.ans!=='#'&&mastery(o)!=='已精熟':lawMode==='已精熟'?mastery(o)==='已精熟':lawMode==='避開修法提示'?!needsVersion(o):lawMode==='新舊法提醒'?needsVersion(o):true)}
 function startLaw(n){let a=filteredLaw();if(!a.length)return;begin(shuffle(a.slice()).slice(0,n||a.length),false,false,lawSelected)}
 function weakDashboard(){
  header(1);let rows=weakTypes()
- out.innerHTML='<button onclick="lawDashboard()">返回法規分類</button>'+titlebar('常錯題型','依累積錯誤次數與考點整理')+
- '<div class="box"><p>同題答錯至少2次，或同一考點累計錯誤至少2次，就會列入加強清單。以下專項含該考點未做過的相關題，避免只背答案。</p><button class="primary" onclick="lawChoose(\'repeat\')">反覆答錯原題 '+groupQuestions('repeat').length+' 題</button></div>'+
+ out.innerHTML='<button onclick="lawDashboard()">返回法規分類</button>'+titlebar('常錯題型','依尚未精熟的錯題與考點整理')+
+ '<div class="box"><p>同題答錯至少2次，或同一考點累計錯誤至少2次，就會列入加強清單。跨日連續答對3次的題目移出加強清單；再次答錯會重新加入。以下專項含該考點未做過的相關題，避免只背答案。</p><button class="primary" onclick="lawChoose(\'repeat\')">反覆答錯原題 '+groupQuestions('repeat').length+' 題</button></div>'+
  (rows.length?rows.map(t=>'<div class="box"><small>'+catsById[t.law].name+'</small><h3>'+t.name+'</h3><div class="law-metrics"><span>累計錯 <b>'+t.wrong+'</b> 次</span><span>正確率 '+t.p+'%</span><span>相關 '+t.qs.length+' 題</span></div><button class="primary wide gap" onclick="lawChoose(\'type:'+t.key+'\')">加強此題型</button></div>').join(''):'<div class="box">目前沒有達到常錯條件的題型。開始練習後會自動整理。</div>')
 }
 
@@ -138,10 +143,11 @@ const lawCodes={...Object.fromEntries(passages.map(a=>[a[1],a[0]])),不動產估
 function optionPanel(o){
  const a=optionNotes[o.id],r=legacy[o.id],s=d.session,review=typeof reviewNotes!=='undefined'?reviewNotes[o.id]:null
  if(!a)return '<p>本題請核對原卷和當年答案。</p>'
- let source=''
+ let source='<p class="tag">學習狀態：'+mastery(o)+'</p>'
+ if(revisionFlags[o.id]?.length){source+='<div class="note"><b>法規版本核對提醒</b><p>相關條文於考試同年度或之後有公布異動。未必改變本題答案；歷屆評分依當年更正清冊。新法是否生效須查沿革。</p>'+revisionFlags[o.id].map(([law,num,date,url])=>'<p>'+esc(law)+' 第 '+esc(num)+' 條 · '+esc(date)+' '+link(url,'查閱版本')+'</p>').join('')+(revisionFlags[o.id].some(x=>x[0]==='民法'&&x[1]==='1223')?'<p>115年8月17日公布修正第1223條，明定公布六個月後施行；115年12月28日仍適用原特留分規定。此處引用生效中的舊條文。</p>':'')+'</div>'}
  if(r){
   const m=r[0].match(/^(.+?)第(\d+)(?:(?:條?之|-)(\d+))?/)
-  source='<p class="rule"><b>'+esc(r[0])+'</b></p>'
+  source+='<p class="rule"><b>'+esc(r[0])+'</b></p>'
   if(m&&lawCodes[m[1]]){
    const num=m[2]+(m[3]?'-'+m[3]:'')
    const code=lawCodes[m[1]]
@@ -150,10 +156,10 @@ function optionPanel(o){
   if(r[6])source+='<div class="note"><b>新舊規定與提醒 · 115 年 12 月</b><p>'+esc(r[6])+'</p></div>'
  }
  const next=s&&s.ids[s.at]===o.id&&s.at+1<s.ids.length?'<button class="primary wide gap" onclick="moveQ(1)">下一題 →</button>':''
- return section(4,'A–D 逐項詳解',source+(review?'<div class="note review-focus"><b>解題思路</b><p>'+esc(review[0])+'</p></div>':'')+'<small>以考選部年度答案評分，包含否定式問法。條文對讀是現行資料與該選項的相關內容，非逐年法規核驗；歷屆作答另須核對當時版本。</small>'+[...'ABCD'].map((v,i)=>{
+ return section(4,'A–D 逐項詳解',source+(review?'<div class="note review-focus"><b>解題思路</b><p>'+esc(review[0])+'</p></div>':'')+'<small>以考選部年度更正答案評分，包含否定式問法。相關法條引文已對照官方公布文字；歷屆作答另須核對當時版本。</small>'+[...'ABCD'].map((v,i)=>{
   const valid=o.ans.includes(v),gift=o.ans==='#',mine=s?.answers?.[o.id]===v
   const detail=review?.[1]?.[i], law=detail&&detail[1]!=null?reviewLawTexts[detail[1]]:null
-  const evidence=law?'<details class="review-evidence"><summary>條文對讀 · '+esc(law[0])+' 第 '+esc(law[1])+' 條</summary><p>'+esc(law[2])+'</p>'+link(law[3],'查看完整條文')+'</details>':''
+  const evidence=law?'<details class="review-evidence"><summary>已核對原文 · '+esc(law[0])+' 第 '+esc(law[1])+' 條</summary><p>'+esc(law[2])+'</p>'+link(law[3],'查看完整條文')+'<small>115/12/28 核對官方公布文字；非歷年適用法規或對錯結論的核驗。</small>'+'</details>':''
   return '<div class="choice-explain"><div class="row"><b>'+v+' 選項'+(mine?' · 你的選擇':'')+'</b><span class="answer-status '+(gift?'':valid?'answer-good':'answer-bad')+'">'+(gift?'送分題':valid?'符合題意':'不符合題意')+'</span></div>'+(o.z[i+1]?'<p class="choice-text">'+esc(o.z[i+1])+'</p>':'')+'<p>'+esc(detail?detail[0]:a[i])+'</p>'+evidence+'</div>'
- }).join('')+'<small>解析由築學依原題、年度答案及站內法規資料整理。部分詳解為資料輔助增補，尚未逐項核驗歷年法規。若有修法或爭議，請對照考選部原卷、答案及法規沿革。</small>'+next)
+ }).join('')+'<small>解析由築學依原題、年度答案及站內法規資料整理。部分詳解為資料輔助增補，尚未逐項核驗歷年法規及解題推論。若有修法或爭議，請對照考選部原卷、答案及法規沿革。</small>'+next)
 }
