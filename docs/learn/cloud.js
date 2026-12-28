@@ -4,7 +4,7 @@ const syncFields=['done','stars','wrong','notes','attempts','book','udone','draf
 for(const k of syncFields)d[k]??={}
 let previous={},busy=false,scheduled=false,syncTimer,cloudStatus='正在連線',ready=false,painted=false
 try{previous=JSON.parse(localStorage.getItem('study-base3')||'{}')}catch{}
-const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y),capture=()=>JSON.parse(JSON.stringify(Object.fromEntries(syncFields.map(k=>[k,d[k]]))))
+const equal=(x,y)=>stableState(x)===stableState(y),capture=()=>JSON.parse(JSON.stringify(Object.fromEntries(syncFields.map(k=>[k,d[k]]))))
 function mergeState(base,here,there){
  const copy={},clashes={}
  for(let key of syncFields){
@@ -33,7 +33,7 @@ function showSync(msg){cloudStatus=msg;document.querySelectorAll('[data-sync]').
 const localSave=save
 function persist(){d.total=Object.values(d.caseStats).reduce((v,a)=>v+a.n,d.prefs.oldN||0);d.right=Object.values(d.caseStats).reduce((v,a)=>v+a.r,d.prefs.oldR||0);localSave()}
 if(d.total&&!Object.keys(d.caseStats).length&&!('oldN' in d.prefs)){d.prefs.oldN=d.total;d.prefs.oldR=d.right}
-// GitHub Pages: all study records stay on this browser; no private API requests.
+// GitHub Pages: login bootstrap installs the account-specific sync transport.
 cloudStatus='本機儲存 · 備份'
 save=function(){persist();showSync(local?'本機儲存 · 備份':'無法儲存 · 備份')}
 function sync(){showSync(local?'本機儲存 · 備份':'無法儲存 · 備份')}

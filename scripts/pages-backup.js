@@ -1,6 +1,6 @@
 // Local migration and backup. Only load files you exported yourself.
 function backupPanel(){
- dlg.innerHTML='<div class="row"><h3>學習紀錄備份</h3><button onclick="dlg.close()">關閉 ×</button></div><p>網頁版的學習紀錄只存在這個瀏覽器。換裝置、清除瀏覽器資料前，請先下載備份。</p><button class="primary wide gap" onclick="downloadStudyBackup()">下載學習紀錄 JSON</button><label class="wide gap">匯入自己的學習紀錄<input type="file" accept=".json,application/json" onchange="restoreStudyBackup(this)"></label><p class="muted">匯入會取代目前的學習統計、收藏、複習排程與草稿；不會變更原版網站。</p>'
+ dlg.innerHTML='<div class="row"><h3>學習紀錄備份</h3><button onclick="dlg.close()">關閉 ×</button></div><p>備份可保存目前帳號的學習紀錄。建議定期下載自己的備份。</p><button class="primary wide gap" onclick="downloadStudyBackup()">下載學習紀錄 JSON</button><label class="wide gap">匯入自己的學習紀錄<input type="file" accept=".json,application/json" onchange="restoreStudyBackup(this)"></label><p class="muted">匯入會取代目前的學習統計、收藏、複習排程與草稿；將同步至目前登入帳號；不會變更原版網站。</p>'
  dlg.showModal()
 }
 function downloadStudyBackup(){
@@ -51,7 +51,7 @@ async function restoreStudyBackup(input){
   try{localStorage.setItem(key,JSON.stringify(d));local=true}
   catch(e){d=before;throw Error('瀏覽器無法儲存')}
   document.body.classList.toggle('night',!!d.prefs.night)
-  persist();dlg.close();home()
+  save();dlg.close();home()
   alert('學習紀錄已匯入')
  }catch(e){alert('無法匯入：'+e.message)}
  finally{input.value=''}

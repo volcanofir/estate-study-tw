@@ -1,4 +1,4 @@
-const $=q=>document.querySelector(q),out=$('article'),dlg=$('dialog'),key='zhuxue1'
+const $=q=>document.querySelector(q),out=$('article'),dlg=$('dialog');let key='zhuxue1'
 let d={i:0,done:{},stars:{},wrong:{},notes:{},total:0,right:0},local=true
 try{Object.assign(d,JSON.parse(localStorage.getItem(key)))}catch{local=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(d))}catch{if(local)alert('無法儲存，進度僅保留至關閉頁面');local=false}}

@@ -39,7 +39,7 @@ function home(){
  g[2]=Math.min(g[2],due().length+got[2])
  let total=g.reduce((a,b)=>a+b),n=g.reduce((a,v,j)=>a+Math.min(v,got[j]),0),percent=Math.round(n/total*100),next=g.findIndex((v,j)=>v>got[j])
  let names=['閱讀觀念卡','練習歷屆試題','複習到期錯題','寫一題申論或作文'],sub=[units[p.lesson.find(i=>!d.log[now+':read:u'+i])??p.lesson[0]].t,'依各科作答紀錄安排',due().length?'優先練習最早到期的題目':'今天沒有待複習的題目',byId[p.writing].h[0]]
- out.innerHTML=`<div class="row bar"><b>${now.replaceAll('-',' / ')}</b><button class="sync" data-sync onclick="backupPanel()">${cloudStatus}</button></div><div class="hero daily">${art}<div class="flex"><span class="pill">116 年備考</span>今日主題 · ${short[p.s]}</div><h1>${next<0?'今日任務已完成':'今天練習'+short[p.s]}</h1><div class="meter"><progress max="100" value="${percent}"></progress> ${percent}%</div><button onclick="${next<0?'archive()':'doTask('+next+')'}">${next<0?'自由練習':n?'繼續學習':'開始學習'}　→</button></div>
+ out.innerHTML=`<div class="row bar"><b>${now.replaceAll('-',' / ')}</b><button class="sync" data-sync onclick="accountPanel()">${cloudStatus}</button></div><div class="hero daily">${art}<div class="flex"><span class="pill">116 年備考</span>今日主題 · ${short[p.s]}</div><h1>${next<0?'今日任務已完成':'今天練習'+short[p.s]}</h1><div class="meter"><progress max="100" value="${percent}"></progress> ${percent}%</div><button onclick="${next<0?'archive()':'doTask('+next+')'}">${next<0?'自由練習':n?'繼續學習':'開始學習'}　→</button></div>
  ${d.session&&!d.session.finished?'<button class="wide gap active" onclick="renderQ()">接續作答 · '+(d.session.at+1)+' / '+d.session.ids.length+' 題 →</button>':''}
  <button class="wide gap active" onclick="cinema(Math.max(0,cards.findIndex(x=>!d.done[x.id])))">▷　影音微課　·　20 堂字幕短片　›</button>
  <div class="box"><div class="row"><h3>今日任務</h3>${select('每日時間',Object.keys(modes).map(t=>[t,t]),d.prefs.pace||'25 分鐘','d.prefs.pace=this.value;save();home()')}</div>
@@ -49,7 +49,7 @@ function home(){
  <div class="box"><div class="row"><h3>專業科目答對率</h3><button class="tag" onclick="ranking()">法條排行 ›</button></div>
  ${rates().map(a=>`<button class="wide list" onclick="ss=${a.s};archive('考點分析')"><div class="row">${a.t}<small>${a.n} 次作答　${a.p===null?'尚無紀錄':a.p+'%'}</small></div><progress max="100" value="${a.p||0}"></progress></button>`).join('')}
  <small>只計歷屆選擇題，包含重練，排除一律給分題。樣本少時請先完成一份套卷。</small></div>
- <div class="box"><h3>備考工具</h3><button class="wide list" onclick="changes()">新舊法規對照　›</button><button class="wide list" onclick="scheduledReview()">複習排程　›</button><button class="wide list" onclick="exam()">考試日期與成績試算　›</button><button class="wide list" onclick="toggleNight()">切換深淺色　◐</button><p class="muted">作答統計、複習排程、草稿、收藏及閱讀進度儲存在此瀏覽器。換裝置前請下載備份，再於新裝置匯入。</p>${Object.entries(d.copies).map(([k,v])=>'<details><summary>合併時保留的草稿 · '+esc(k)+'</summary><p>'+esc(v)+'</p></details>').join('')}</div>`
+ <div class="box"><h3>備考工具</h3><button class="wide list" onclick="changes()">新舊法規對照　›</button><button class="wide list" onclick="scheduledReview()">複習排程　›</button><button class="wide list" onclick="exam()">考試日期與成績試算　›</button><button class="wide list" onclick="toggleNight()">切換深淺色　◐</button><p class="muted">學習紀錄依帳號同步；當前測驗保留在此瀏覽器。你可在帳號選單下載備份或登出。</p>${Object.entries(d.copies).map(([k,v])=>'<details><summary>合併時保留的草稿 · '+esc(k)+'</summary><p>'+esc(v)+'</p></details>').join('')}</div>`
 }
 function toggleNight(){d.prefs.night=!d.prefs.night;document.body.classList.toggle('night',!!d.prefs.night);save()}
 function ranking(s=1){

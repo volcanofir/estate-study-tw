@@ -12,7 +12,7 @@
 2. 開啟 repository 的 Settings → Pages，Build and deployment 選 Deploy from a branch，選 `main` 及 `/docs`，按 Save。
 3. 部署成功後，網址預計為 https://volcanofir.github.io/estate-study-tw/ 。
 
-不需要 npm、Node 伺服器或外部 API 即可載入網頁版。GitHub Pages 不提供原網站的伺服器與私人登入功能。
+不需要 npm、Node 伺服器或外部 API 即可載入網頁版。登入與私人學習紀錄由獨立的 Supabase Auth 與資料庫提供。
 
 ## 包含的功能與資料
 
@@ -26,7 +26,7 @@
 
 ## 學習紀錄
 
-網頁版採瀏覽器 localStorage。按首頁「本機儲存 · 備份」可匯出／匯入個人學習紀錄；進行中的測驗與計時只保留在原瀏覽器。請勿將備份檔或任何私人 SQLite 檔案上傳公開 GitHub。匯入會取代本機紀錄；每日學習計畫重新計算。
+登入後以個別帳號同步並暫存在瀏覽器 localStorage。按首頁帳號選單的「備份與匯入學習紀錄」可匯出／匯入個人學習紀錄；進行中的測驗與計時只保留在原瀏覽器。請勿將備份檔或任何私人 SQLite 檔案上傳公開 GitHub。匯入會取代本機紀錄；每日學習計畫重新計算。
 
 若持有原網站私人的 `estate-study-progress.sqlite` 備份，可在自己的電腦以 Python 轉換：
 
@@ -34,7 +34,7 @@
 python scripts/export-progress.py /path/to/estate-study-progress.sqlite /path/to/zhuxue-progress.json
 ```
 
-再於網站選擇匯入。備份僅為當時快照，不能代表原站最新進度。正式跨裝置雲端同步需要另行開發並部署帶有安全登入的後端；原 API 依賴 ChatGPT Sites 的可信身分標頭，不能直接部署為匿名公開 API。
+再於網站選擇匯入。備份僅為當時快照，不能代表原站最新進度。GitHub Pages 版使用 Supabase Auth 與 RLS 來同步個別帳號。原版 API 仍依賴 ChatGPT Sites 可信身分標頭，不應部署為匿名公開 API。
 
 ## 維護
 

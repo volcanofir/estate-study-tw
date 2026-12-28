@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const root=path.join(__dirname,'..');process.chdir(path.join(root,'docs/learn'))
-for(const f of ['bank.js','legacy.js','explanations.js','proof.js','data.js','app.js','lawquiz.js','pro.js','coach.js','new.css'])assert.deepEqual(fs.readFileSync(f),fs.readFileSync(path.join(root,'public/learn',f)),f)
+for(const f of ['bank.js','legacy.js','explanations.js','proof.js','data.js','lawquiz.js','pro.js','coach.js','new.css'])assert.deepEqual(fs.readFileSync(f),fs.readFileSync(path.join(root,'public/learn',f)),f)
 for(const dir of ['clips','scan']){
  const a=fs.readdirSync(dir),b=fs.readdirSync(path.join(root,'public/learn',dir))
  assert.deepEqual(a,b)
@@ -9,7 +9,7 @@ for(const dir of ['clips','scan']){
 }
 let els={},storage={},noop=()=>{},element=q=>els[q]??={innerHTML:'',classList:{toggle:noop},addEventListener:noop,close:noop}
 let ctx=vm.createContext({console,assert,document:{querySelector:element,querySelectorAll:()=>[],body:element('body'),addEventListener:noop},window:{addEventListener:noop},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},scrollY:0,scrollTo:noop,setTimeout:noop,clearTimeout:noop,setInterval:noop,clearInterval:noop,location:{origin:'https://example.org'},navigator:{},Intl,fs})
-for(let m of fs.readFileSync('study.html','utf8').matchAll(/<script src="([^"?]+)/g))if(m[1]!=='init.js')vm.runInContext(fs.readFileSync(m[1],'utf8'),ctx,{filename:m[1]})
+for(let m of fs.readFileSync('study.html','utf8').matchAll(/<script src="([^"?]+)/g))if(!['init.js','auth-config.js','auth-client.js'].includes(m[1]))vm.runInContext(fs.readFileSync(m[1],'utf8'),ctx,{filename:m[1]})
 vm.runInContext(`
 seed();home();sync()
 assert.equal(mc.length,1100);assert.equal(Object.values(optionNotes).flat().length,4400)
