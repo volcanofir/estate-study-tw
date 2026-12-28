@@ -29,7 +29,7 @@ const exact115={
  '1154':'broker broker contract fair fair fair consumer consumer consumer consumer condo condo broker broker broker broker condo broker condo condo fair consumer consumer consumer fair'.split(' ')
 }
 const validCategories={0:['land','landtax','deed','house','equal','expro','urban','regional','income','register','other'],2:['broker','condo','fair','consumer','rental','contract','equal','other']}
-const stemOf=o=>o.y===106?o.z[0].split(/[？?]/)[0]:o.z[0]
+const stemOf=o=>o.z[0]
 function primaryLaw(o){
  if(o.s===4)return 'chinese';if(o.s===1)return 'civil';if(o.s===3)return 'estimate'
  if(exact115[o.k]?.[o.n-1])return exact115[o.k][o.n-1]
@@ -154,6 +154,6 @@ function optionPanel(o){
   const valid=o.ans.includes(v),gift=o.ans==='#',mine=s?.answers?.[o.id]===v
   const detail=review?.[1]?.[i], law=detail&&detail[1]!=null?reviewLawTexts[detail[1]]:null
   const evidence=law?'<details class="review-evidence"><summary>條文對讀 · '+esc(law[0])+' 第 '+esc(law[1])+' 條</summary><p>'+esc(law[2])+'</p>'+link(law[3],'查看完整條文')+'</details>':''
-  return '<div class="choice-explain"><div class="row"><b>'+v+' 選項'+(mine?' · 你的選擇':'')+'</b><span class="answer-status '+(gift?'':valid?'answer-good':'answer-bad')+'">'+(gift?'送分題':valid?'符合題意':'不符合題意')+'</span></div>'+(o.y!==106&&o.z[i+1]?'<p class="choice-text">'+esc(o.z[i+1])+'</p>':'')+'<p>'+esc(detail?detail[0]:a[i])+'</p>'+evidence+'</div>'
+  return '<div class="choice-explain"><div class="row"><b>'+v+' 選項'+(mine?' · 你的選擇':'')+'</b><span class="answer-status '+(gift?'':valid?'answer-good':'answer-bad')+'">'+(gift?'送分題':valid?'符合題意':'不符合題意')+'</span></div>'+(o.z[i+1]?'<p class="choice-text">'+esc(o.z[i+1])+'</p>':'')+'<p>'+esc(detail?detail[0]:a[i])+'</p>'+evidence+'</div>'
  }).join('')+'<small>解析由築學依原題、年度答案及站內法規資料整理。部分詳解為資料輔助增補，尚未逐項核驗歷年法規。若有修法或爭議，請對照考選部原卷、答案及法規沿革。</small>'+next)
 }

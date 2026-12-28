@@ -16,7 +16,7 @@ const todo=mc.filter(o=>!optionNotes[o.id])
 assert.equal(todo.length,0,'Missing notes: '+todo.map(o=>o.id).join(','));assert.equal(Object.keys(legacy).length,1000)
 let n=0,gifts=0,changed=0,links=0
 for(let o of mc){
- if(o.y===106)assert(fs.existsSync('scan/'+o.k+'-'+o.n+'.png'))
+ if(o.y===106){assert(fs.existsSync('scan/'+o.k+'-'+o.n+'.png'));assert.equal(o.z.length,5,o.id);assert(o.z.every(t=>t.trim()),o.id)}
  if(!optionNotes[o.id])continue
  let a=optionNotes[o.id]
  assert.equal(a.length,4,o.id)
@@ -25,6 +25,7 @@ for(let o of mc){
  d.session={ids:[o.id],at:0,answers:{[o.id]:'A'}}
  renderQ()
  let h=out.innerHTML
+ if(o.y===106){assert(!h.includes('點圖放大'),o.id);assert(!h.includes('src="scan/'),o.id);for(const t of o.z)assert(h.includes(esc(t)),o.id+' missing text')}
  assert.equal(h.split('choice-explain').length,5,o.id)
  const revision=reviewNotes[o.id]
  assert(revision&&h.includes(esc(revision[0])),o.id+' review guide')
