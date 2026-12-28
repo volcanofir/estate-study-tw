@@ -143,7 +143,7 @@ const lawCodes={...Object.fromEntries(passages.map(a=>[a[1],a[0]])),不動產估
 function optionPanel(o){
  const a=optionNotes[o.id],r=legacy[o.id],s=d.session,review=typeof reviewNotes!=='undefined'?reviewNotes[o.id]:null
  if(!a)return '<p>本題請核對原卷和當年答案。</p>'
- let source='<p class="tag">學習狀態：'+mastery(o)+'</p>'
+ let source='<p class="tag">學習狀態：'+mastery(o)+'</p>'+(typeof independentlyReviewed115!=='undefined'&&independentlyReviewed115.has(o.id)?'<p class="tag">詳解：已逐題校訂</p>':'<p class="tag">詳解：既有解析 · 待逐項複核</p>')
  if(revisionFlags[o.id]?.length){source+='<div class="note"><b>法規版本核對提醒</b><p>相關條文於考試同年度或之後有公布異動。未必改變本題答案；歷屆評分依當年更正清冊。新法是否生效須查沿革。</p>'+revisionFlags[o.id].map(([law,num,date,url])=>'<p>'+esc(law)+' 第 '+esc(num)+' 條 · '+esc(date)+' '+link(url,'查閱版本')+'</p>').join('')+(revisionFlags[o.id].some(x=>x[0]==='民法'&&x[1]==='1223')?'<p>115年8月17日公布修正第1223條，明定公布六個月後施行；115年12月28日仍適用原特留分規定。此處引用生效中的舊條文。</p>':'')+'</div>'}
  if(r){
   const m=r[0].match(/^(.+?)第(\d+)(?:(?:條?之|-)(\d+))?/)
@@ -159,7 +159,7 @@ function optionPanel(o){
  return section(4,'A–D 逐項詳解',source+(review?'<div class="note review-focus"><b>解題思路</b><p>'+esc(review[0])+'</p></div>':'')+'<small>以考選部年度更正答案評分，包含否定式問法。相關法條引文已對照官方公布文字；歷屆作答另須核對當時版本。</small>'+[...'ABCD'].map((v,i)=>{
   const valid=o.ans.includes(v),gift=o.ans==='#',mine=s?.answers?.[o.id]===v
   const detail=review?.[1]?.[i], law=detail&&detail[1]!=null?reviewLawTexts[detail[1]]:null
-  const evidence=law?'<details class="review-evidence"><summary>已核對原文 · '+esc(law[0])+' 第 '+esc(law[1])+' 條</summary><p>'+esc(law[2])+'</p>'+link(law[3],'查看完整條文')+'<small>115/12/28 核對官方公布文字；非歷年適用法規或對錯結論的核驗。</small>'+'</details>':''
+  const evidence=law?'<details class="review-evidence"><summary>已核對原文 · '+esc(law[0])+' 第 '+esc(law[1])+' 條</summary><p>'+esc(law[2])+'</p>'+link(law[3],'查看完整條文')+'<small>115/12/28–29 核對官方公布文字；非歷年適用法規或對錯結論的核驗。</small>'+'</details>':''
   return '<div class="choice-explain"><div class="row"><b>'+v+' 選項'+(mine?' · 你的選擇':'')+'</b><span class="answer-status '+(gift?'':valid?'answer-good':'answer-bad')+'">'+(gift?'送分題':valid?'符合題意':'不符合題意')+'</span></div>'+(o.z[i+1]?'<p class="choice-text">'+esc(o.z[i+1])+'</p>':'')+'<p>'+esc(detail?detail[0]:a[i])+'</p>'+evidence+'</div>'
  }).join('')+'<small>解析由築學依原題、年度答案及站內法規資料整理。部分詳解為資料輔助增補，尚未逐項核驗歷年法規及解題推論。若有修法或爭議，請對照考選部原卷、答案及法規沿革。</small>'+next)
 }
