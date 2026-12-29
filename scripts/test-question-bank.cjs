@@ -25,6 +25,8 @@ for(let o of mc){
  d.session={ids:[o.id],at:0,answers:{[o.id]:'A'}}
  renderQ()
  let h=out.innerHTML
+ if(versionAudit.notes[o.id])assert(h.includes(esc(versionAudit.notes[o.id][1])),o.id)
+ if(versionAudit.qMap[o.id])assert(h.includes('修法沿革'),o.id)
  if(o.y===106){assert(!h.includes('點圖放大'),o.id);assert(!h.includes('src="scan/'),o.id);for(const t of o.z)assert(h.includes(esc(t)),o.id+' missing text')}
  assert.equal(h.split('choice-explain').length,5,o.id)
  const revision=reviewNotes[o.id]
@@ -71,6 +73,6 @@ let m=byId['1131q19'];d.attempts[m.id].mastery=2;d.attempts[m.id].masteryDay=shi
 begin([m],false);pick('B');assert.equal(mastery(m),'已精熟');assert(!groupQuestions('repeat').includes(m))
 begin([m],false);pick('B');assert.equal(d.attempts[m.id].mastery,3)
 begin([m],false);pick('A');assert.equal(mastery(m),'待加強');assert(groupQuestions('repeat').includes(m))
-assert.equal(mc.filter(o=>needsVersion(o)).length,80)
+assert.equal(mc.filter(o=>needsVersion(o)).length,92)
 console.log('flow OK; corrected key and mastery OK')
 `,ctx)

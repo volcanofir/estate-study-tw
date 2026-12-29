@@ -4,9 +4,15 @@ const root=path.join(__dirname,'..')
 for(const dir of ['public/learn','docs/learn']){
  const p=path.join(root,dir),read=f=>fs.readFileSync(path.join(p,f),'utf8')
  const c=vm.createContext({console})
- for(const f of ['bank.js','official-keys.js','explanations.js','legacy.js','review-sources.js',...Array.from({length:5},(_,i)=>'review-'+i+'.js'),'bank-audit.js','review-115.js','review-114.js','review-113.js','review-112.js','review-106-111-civil.js','review-106-111-broker.js','review-106-111-valuation.js','review-106-111-land.js'])vm.runInContext(read(f),c)
+ for(const f of ['bank.js','official-keys.js','explanations.js','legacy.js','review-sources.js',...Array.from({length:5},(_,i)=>'review-'+i+'.js'),'bank-audit.js','review-115.js','review-114.js','review-113.js','review-112.js','review-106-111-civil.js','review-106-111-broker.js','review-106-111-valuation.js','review-106-111-land.js','version-audit.js'])vm.runInContext(read(f),c)
  const data=JSON.parse(vm.runInContext('JSON.stringify({papers,reviewNotes,reviewLawTexts,reviewed:[...independentlyReviewed115,...independentlyReviewed114,...independentlyReviewed113,...independentlyReviewed112,...reviewed106to111]})',c))
  const html=read('study.html')
+ assert(html.includes('version-audit.js?v=20261229-1'))
+ assert.equal(vm.runInContext('Object.keys(versionAudit.notes).length',c),92)
+ assert.equal(vm.runInContext('Object.keys(versionAudit.qMap).length',c),1038)
+ assert.equal(vm.runInContext('versionAudit.statutes.length',c),880)
+ assert(data.reviewNotes['1061q8'][0].includes('第36條'))
+ assert(data.reviewNotes['1153q21'][0].includes('紅單'))
  const years={}
  for(const name of ['civil','broker','valuation','land']){
   const f='review-106-111-'+name+'.js'
@@ -14,7 +20,7 @@ for(const dir of ['public/learn','docs/learn']){
   assert(html.indexOf(f)<html.indexOf('lawquiz.js'),f+' load order')
   assert.equal(read(f),fs.readFileSync(path.join(root,'public/learn',f),'utf8'))
  }
- assert(html.includes('lawquiz.js?v=20261229-6'))
+ assert(html.includes('lawquiz.js?v=20261229-7'))
  let n=0,opts=0,refs=0,gifts=0,multiple=0
  for(const [p,paper] of Object.entries(data.papers)){
   for(let i=0;i<paper.qs.length;i++){
@@ -26,7 +32,7 @@ for(const dir of ['public/learn','docs/learn']){
     assert(reason.trim().length>=25,id)
     if(source!==null){
      assert(Number.isInteger(source),id);const e=data.reviewLawTexts[source]
-     assert(e&&e.length===4&&e[2].length>0&&e[3].startsWith('https://law.moj.gov.tw/'),id);refs++
+     assert(e&&e.length===4&&e[2].length>0&&(e[3].startsWith('https://law.moj.gov.tw/')||(e[0]==='民法'&&e[1]==='1223'&&e[2].includes('依左列')&&e[3].startsWith('https://mojlaw.moj.gov.tw/'))),id);refs++
     }
     opts++
    }
