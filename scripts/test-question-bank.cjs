@@ -25,6 +25,14 @@ for(let o of mc){
  d.session={ids:[o.id],at:0,answers:{[o.id]:'A'}}
  renderQ()
  let h=out.innerHTML
+ if(versionAudit.archive[o.id]){
+  assert(h.includes(o.y+' 年考試依據 · 官方原文'),o.id)
+  for(const [label,,ids] of versionAudit.archive[o.id]){
+   assert(h.includes(esc(label)),o.id)
+   assert(ids.every(i=>versionAudit.qMap[o.id].includes(i)),o.id)
+  }
+ }
+ if(o.id==='1063q19')assert(h.includes('新舊法對讀'))
  if(versionAudit.notes[o.id])assert(h.includes(esc(versionAudit.notes[o.id][1])),o.id)
  if(versionAudit.qMap[o.id])assert(h.includes('修法沿革'),o.id)
  if(o.y===106){assert(!h.includes('點圖放大'),o.id);assert(!h.includes('src="scan/'),o.id);for(const t of o.z)assert(h.includes(esc(t)),o.id+' missing text')}

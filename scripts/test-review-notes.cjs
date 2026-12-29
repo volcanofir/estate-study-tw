@@ -7,12 +7,21 @@ for(const dir of ['public/learn','docs/learn']){
  for(const f of ['bank.js','official-keys.js','explanations.js','legacy.js','review-sources.js',...Array.from({length:5},(_,i)=>'review-'+i+'.js'),'bank-audit.js','review-115.js','review-114.js','review-113.js','review-112.js','review-106-111-civil.js','review-106-111-broker.js','review-106-111-valuation.js','review-106-111-land.js','version-audit.js'])vm.runInContext(read(f),c)
  const data=JSON.parse(vm.runInContext('JSON.stringify({papers,reviewNotes,reviewLawTexts,reviewed:[...independentlyReviewed115,...independentlyReviewed114,...independentlyReviewed113,...independentlyReviewed112,...reviewed106to111]})',c))
  const html=read('study.html')
- assert(html.includes('version-audit.js?v=20261229-1'))
+ assert(html.includes('version-audit.js?v=20261229-2'))
  assert.equal(vm.runInContext('Object.keys(versionAudit.notes).length',c),92)
  assert.equal(vm.runInContext('Object.keys(versionAudit.qMap).length',c),1038)
  assert.equal(vm.runInContext('versionAudit.statutes.length',c),880)
  assert(data.reviewNotes['1061q8'][0].includes('第36條'))
  assert(data.reviewNotes['1153q21'][0].includes('紅單'))
+ const archive=JSON.parse(vm.runInContext('JSON.stringify(versionAudit.archive)',c))
+ assert.equal(Object.keys(archive).length,65)
+ assert.equal(Object.values(archive).flat().reduce((n,row)=>n+row[2].length,0),73)
+ for(const id of Object.keys(archive))assert(data.reviewNotes[id],id)
+ const cited=id=>data.reviewNotes[id][1].map(([,i])=>i===null?'':data.reviewLawTexts[i].slice(0,2).join('/'))
+ assert.deepStrictEqual(cited('1063q19'),['土地稅法/3','房屋稅條例/4','契稅條例/5','土地稅法/29'])
+ assert(data.reviewLawTexts[data.reviewNotes['1083q11'][1][2][1]][2].includes('承領人'))
+ assert(archive['1093q10'].some(([,key])=>key==='pub2'))
+ assert(archive['1084q4'].some(([,key])=>key==='pub1'))
  const years={}
  for(const name of ['civil','broker','valuation','land']){
   const f='review-106-111-'+name+'.js'
@@ -20,7 +29,7 @@ for(const dir of ['public/learn','docs/learn']){
   assert(html.indexOf(f)<html.indexOf('lawquiz.js'),f+' load order')
   assert.equal(read(f),fs.readFileSync(path.join(root,'public/learn',f),'utf8'))
  }
- assert(html.includes('lawquiz.js?v=20261229-7'))
+ assert(html.includes('lawquiz.js?v=20261229-8'))
  let n=0,opts=0,refs=0,gifts=0,multiple=0
  for(const [p,paper] of Object.entries(data.papers)){
   for(let i=0;i<paper.qs.length;i++){
