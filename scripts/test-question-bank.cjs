@@ -67,6 +67,7 @@ for(let c of groupDefs.slice(0,-3)){
 lawChoose('civil');startLaw(0);assert.equal(d.session.ids.length,265)
 lawChoose('all');lawFilter('新舊法提醒');assert.equal(filteredLaw().length,mc.filter(needsVersion).length)
 startLaw(0);pick('A');assert(out.innerHTML.includes('choice-explain'))
+assert(byId['1082q11'].z[1].includes('d＝i/'));assert.equal(byId['1082q11'].ans,'#')
 let o=byId['1131q19']
 begin([o],false);pick('B');assert(d.attempts[o.id].ok)
 begin([o],false);pick('C');assert(d.attempts[o.id].ok)
@@ -81,6 +82,6 @@ let m=byId['1131q19'];d.attempts[m.id].mastery=2;d.attempts[m.id].masteryDay=shi
 begin([m],false);pick('B');assert.equal(mastery(m),'已精熟');assert(!groupQuestions('repeat').includes(m))
 begin([m],false);pick('B');assert.equal(d.attempts[m.id].mastery,3)
 begin([m],false);pick('A');assert.equal(mastery(m),'待加強');assert(groupQuestions('repeat').includes(m))
-assert.equal(mc.filter(o=>needsVersion(o)).length,92)
+assert.equal(mc.filter(o=>needsVersion(o)).length,97)
 console.log('flow OK; corrected key and mastery OK')
 `,ctx)

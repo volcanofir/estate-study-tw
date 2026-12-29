@@ -52,7 +52,6 @@ function primaryLaw(o){
  }).sort((a,b)=>b.v-a.v)
  return scores[0].v>=3?scores[0].id:'other'
 }
-byId['1082q11'].z=['下列敘述何者為正確？','建物價格日期當時價值未來每年折舊提存率，等速折舊型 d＝i÷[(1＋i)ⁿ－1]，償債基金型 d＝[(1－s)÷N]÷[1－(1－s)n÷N]。','建物折舊提存費，等速折舊型為 C×(1－s)×i÷[(1＋i)ⁿ－1]，償債基金型為 C×(1－s)÷N。',...byId['1082q11'].z.slice(3)]
 const mc=all.filter(o=>!o.w)
 for(let o of mc)o.lawGroup=primaryLaw(o)
 const groupDefs=[
