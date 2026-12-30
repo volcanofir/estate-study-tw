@@ -19,17 +19,12 @@ function choose(s,act){return select('科目',short.map((x,i)=>[i,x]),s,act)}
 function link(u,t){return '<a target="_blank" rel="noopener" href="'+u+'">'+t+' ↗</a>'}
 function titlebar(t,desc){return `<div class="hero">${art}<div class="flex"><span class="pill">116 年備考</span>不動產經紀人</div><h1>${t}</h1><div class="caption">${desc}</div></div>`}
 function tabrow(a,v,fn){return '<div class="tabs">'+a.map(x=>`<button class="${v===x?'active':''}" onclick="${fn}('${x}')">${x}</button>`).join('')+'</div>'}
-function library(s=subj,q=''){dlg.close();header(0);subj=s;topicQuery=q
-out.innerHTML=titlebar('觀念地圖','20 張案例卡 · 255 張法條卡')+`<div class="box"><div class="row">${choose(s,'library(+this.value)')}<small>法條已讀 ${count(d.udone)} / 255</small></div><input class="gap" id="utext" placeholder="搜尋全部科目、法規名稱或條號" oninput="topicQuery=this.value.trim();ulist()">${d.lastUnit!=null?'<button class="wide active gap" onclick="unit(d.lastUnit)">接續上次 · '+units[d.lastUnit].t+' →</button>':''}<div id="ulist"></div></div>`
-$('#utext').value=q;ulist()}
-function ulist(){let q=topicQuery
-let pass=(s,x)=>q?x.includes(q):subj===s
-$('#ulist').innerHTML=cards.filter(c=>pass(c.s,c.t+c.a+c.b)).map(c=>`<button class="list wide" onclick="read(${c.id})"><small>案例 ${no(c.id)}　${d.done[c.id]?'✓ 已讀':''}</small>${c.t}　›</button>`).join('')+units.map((u,i)=>pass(u.s,u.t+u.f+'第'+u.n+'條'+u.b)?`<button class="list wide" onclick="unit(${i})"><small>${u.f} §${u.n}　${d.udone[i]?'✓ 已讀':''}</small>${u.t}　›</button>`:'').join('')||'<p>找不到相符主題</p>'}
+function library(s=subj,q=''){return atlasLibrary(s,q)}
 function excerpt(i){let u=units[i];return `<details><summary>${u.t} · ${u.f} §${u.n}</summary><p class="rule">${esc(u.b)}</p>${link(u.u,'核對最新條文')}</details>`}
 function unit(i){d.lastUnit=i;save();let u=units[i];subj=u.s;header(0)
 let qs=all.filter(o=>!o.w&&o.refs.includes(i)),ws=all.filter(o=>o.w&&o.refs.includes(i))
 let parts=u.b.split('\n'),tokens=[...new Set(u.b.match(/(?:百分之|千分之)?[一二三四五六七八九十百千萬零兩]+(?:個月|年|日|人|小時|倍|萬元|公尺|公畝)/g)||[])].filter(x=>x.length>=2).slice(0,8)
-out.innerHTML=`<button onclick="library(subj,topicQuery)">← 觀念目錄</button>`+titlebar(u.t,u.f+' §'+u.n)+section(4,'考點導讀',u.a)+section(5,'法條原文',`<p class="rule">${esc(u.b)}</p><p>${link(u.u,'全國法規資料庫')}　<small>公式、附表及修法以原文為準</small></p>`,'#126f63','#e2f5f0')+
+out.innerHTML=`<button onclick="library(subj,topicQuery)">← 觀念目錄</button>`+titlebar(u.t,u.f+' §'+u.n)+section(4,'考點導讀',u.a)+section(5,u.snippet?'法條摘錄':'法條原文',`<p class="rule">${esc(u.b)}</p><p>${link(u.u,'全國法規資料庫')}　<small>公式、附表及修法以原文為準</small></p>`,'#126f63','#e2f5f0')+
 (tokens.length?section(6,'條文數字',tokens.map(x=>'<span class="num">'+x+'</span>').join('')+'<p><small>回到原文，說出各數字的適用對象與起算點。</small></p>','#ae5215','#fff1da'):'')+
 section(1,'遮住原文，試著回想',`<p>${esc((parts.length>1?parts[0]:u.b.slice(0,Math.ceil(u.b.length/2))).slice(0,95))}……</p><details><summary>展開核對</summary><p class="rule">${esc(u.b)}</p></details>`)+
 section(7,'相關考古題',`<small>依文字比對推薦，可能涉及其他條文。</small>${qs.length?`<p><button class="primary" onclick="begin(all.filter(o=>!o.w&&o.refs.includes(${i})),false)">練習 ${qs.length} 題</button></p>`:''}${ws.slice(-4).reverse().map(item).join('')}${!qs.length&&!ws.length?'<button onclick="ss=subj;archive()">開啟本科歷屆試卷</button>':''}`)+
@@ -61,7 +56,7 @@ function concat(arr){return '<small>由題文相似度推薦，供查讀，非�
 function bookmark(o){return `<button aria-label="收藏試題" class="tag" onclick="flip('book','${o.id}');this.innerHTML=icon(2,d.book['${o.id}'])">${icon(2,d.book[o.id])}</button>`}
 function writePaper(id){let o=byId[id];header(4)
 out.innerHTML=`<div class="box"><div class="row"><button onclick="archive()">← 歷屆試題</button>${bookmark(o)}</div><small>${hname(o)}</small><h2>${o.h[0]}</h2><p class="essay">${esc(o.z[0])}</p>${link(papers[o.k].url,'核對完整原卷')}<textarea style="min-height:270px" placeholder="在這裡練習，會自動保留草稿" oninput="d.draft['${id}']=this.value;save();this.nextElementSibling.textContent=this.value.trim().length+' 字 · 自動儲存'">${esc(d.draft[id]||'')}</textarea><small>${(d.draft[id]||'').trim().length} 字 · 自動儲存</small>
-<details><summary>查看作答方向與自評</summary><p class="note">${o.h[1]}</p><small>築學整理，並非官方擬答。舊題請注意適用法規的年代。</small>${(o.s===4?['回應題目所有要求','有具體例證','結尾回扣主題']:['列出每個爭點','指出法規或公式','套用題目事實','逐項作答並寫明結論']).map(x=>'<label class="flex"><input type="checkbox">'+x+'</label>').join('')}</details>
+<details><summary>查看作答方向與自評</summary>${atlasData.plans[id]?'<h3>分段答題架構</h3><ol>'+atlasData.plans[id].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':''}<p class="note">${o.h[1]}</p><small>築學整理，並非官方擬答。舊題請注意適用法規的年代。</small>${(o.s===4?['回應題目所有要求','有具體例證','結尾回扣主題']:['列出每個爭點','指出法規或公式','套用題目事實','逐項作答並寫明結論']).map(x=>'<label class="flex"><input type="checkbox">'+x+'</label>').join('')}</details>
 <button class="primary gap" onclick="d.written['${id}']=true;logDay('write','${id}');save();archive('申論作文')">${d.written[id]?'已完成':'標記練習完成'} →</button></div>`+refs(o)}
 // Mobile embedded browsers may suppress window.confirm(), silently cancelling a
 // new practice. Preserve the previous unfinished session on this device instead.

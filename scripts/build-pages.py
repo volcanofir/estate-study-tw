@@ -36,5 +36,5 @@ for f in (root/'scripts'/'pages-auth').iterdir():
     if f.is_file():
         shutil.copyfile(f,target/f.name)
 (target/'init.js').write_text('bootAccount()\n')
-(docs/'index.html').write_text('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>築學｜不動產經紀人備考</title><meta http-equiv="refresh" content="0;url=learn/study.html"><body><a href="learn/study.html">進入築學</a></body></html>\n')
+shutil.copyfile(root/'scripts'/'pages-index.html',docs/'index.html')
 (docs/'.nojekyll').touch()
