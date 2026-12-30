@@ -18,3 +18,15 @@
 .basic-page summary{cursor:pointer;font-weight:bold}
 .basic-chapter .list small{display:block}
 .basic-advanced{margin:24px 0 8px;font-size:18px}
+.basic-index input{width:100%;padding:12px;font-size:16px}
+.basic-filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.basic-filters button{padding:9px 12px}
+details.basic-chapter{padding:16px;margin:12px 0}
+.basic-chapter summary{cursor:pointer;line-height:1.65}
+.basic-chapter summary b{display:block;font-size:18px;margin-top:4px}
+.basic-chapter[open] summary{border-bottom:1px solid #8291b737;padding-bottom:12px}
+.basic-chapter>.basic-btn{width:100%;background:#14ac971a;margin-top:10px}
+.basic-page .worked{border:1px solid #8291b749;border-radius:12px;padding:14px}
+.basic-hero h1,.basic-page,.basic-chapter{overflow-wrap:anywhere}
+.basic-page p{white-space:pre-line}
+.basic-aim{line-height:1.8;margin:12px 0;padding:10px 14px;background:#14aa920e;border-radius:12px}
