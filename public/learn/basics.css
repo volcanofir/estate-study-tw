@@ -1,0 +1,20 @@
+.basic-hero{background:linear-gradient(125deg,#173655,#116964);margin:12px 0 20px}
+.basic-hero h1{max-width:23em;position:relative;font-size:clamp(21px,4vw,29px);line-height:1.45;margin:16px 0 8px}
+.basic-hero .art{opacity:.23;pointer-events:none}
+.basic-hero progress,.basic-page progress{display:block;width:100%;margin:16px 0;height:8px;accent-color:#23bca3}
+.basic-caption,.basic-actions,.basic-hero progress{position:relative;line-height:1.7}
+.basic-actions{display:flex;gap:8px;flex-wrap:wrap}
+.basic-btn{min-height:44px;white-space:normal;line-height:1.55;overflow-wrap:anywhere}
+.basic-hero .basic-btn{margin:0;background:white;color:#134c53;padding:10px 14px}
+.basic-actions .basic-btn+.basic-btn{background:#ffffff19;border:1px solid #ffffff66;color:white}
+.basic-page{max-width:720px;margin:16px auto;line-height:1.8}
+.basic-page p{font-size:18px;line-height:1.95;margin:14px 0 22px}
+.basic-page h2{font-size:22px;line-height:1.5;margin:12px 0}
+.basic-page .basic-btn{display:block;width:100%;margin-top:12px;padding:14px 12px}
+.basic-choice{text-align:left;border:1px solid #8993b065}
+.basic-page .basic-choice:disabled{opacity:.85}
+.basic-tip{margin:18px 0;padding:14px;border-radius:10px;background:#18aa9214;border-left:4px solid #118a78}
+.basic-page details{padding:12px 0;margin-top:14px}
+.basic-page summary{cursor:pointer;font-weight:bold}
+.basic-chapter .list small{display:block}
+.basic-advanced{margin:24px 0 8px;font-size:18px}
