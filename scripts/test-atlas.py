@@ -19,6 +19,38 @@ with sync_playwright() as pw:
     p.goto('http://127.0.0.1:%s/learn/study.html'%server.server_port)
     ev=p.evaluate
     assert not errors,errors
+    ev("unit(units.findIndex(u=>u.f==='民法'&&String(u.n)==='1223'))")
+    p.get_by_role('button',name='練習 9 題',exact=True).click()
+    assert not errors,errors
+    assert ev('new Set(d.session.ids).size')==9
+    for number in range(1,10):
+        assert ev('d.session.at')==number-1
+        assert p.locator('.option').count()==4
+        p.locator('.option').first.click()
+        assert p.locator('.choice-explain').count()==4
+        if number<9:p.get_by_role('button',name='下一題 →').first.click()
+    p.get_by_role('button',name='交卷',exact=True).first.click()
+    assert ev('d.last.ids.length')==9
+    ev("review()")
+    p.get_by_role('button',name='重練全部錯題',exact=True).click()
+    assert not errors,errors
+    assert ev("d.session.ids.length>0&&d.session.ids.every(id=>d.attempts[id].ok===false)")
+    print('Practice buttons verified:',ev("""()=>{
+      let verified=0
+      units.forEach((u,i)=>{
+        unit(i)
+        const ids=all.filter(o=>!o.w&&o.refs.includes(i)).map(o=>o.id)
+        const b=[...out.querySelectorAll('button')].find(el=>/^練習 [0-9]+ 題$/.test(el.textContent))
+        if(!ids.length&&!b)return
+        if(b?.textContent!=='練習 '+ids.length+' 題')throw Error('Count: '+i)
+        delete d.session
+        b.click()
+        if(d.session?.ids.join()!==ids.join()||out.querySelectorAll('.option').length!==4)throw Error('Session: '+i)
+        verified++
+      })
+      return verified
+    }"""))
+    assert not errors,errors
     ev('library(0)')
     assert p.locator('.atlas-tile').count()==28
     p.locator('.atlas-tile').first.click()
