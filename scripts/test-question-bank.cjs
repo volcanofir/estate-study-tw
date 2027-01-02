@@ -38,7 +38,16 @@ for(let o of mc){
  if(o.y===106){assert(!h.includes('點圖放大'),o.id);assert(!h.includes('src="scan/'),o.id);for(const t of o.z)assert(h.includes(esc(t)),o.id+' missing text')}
  assert.equal(h.split('choice-explain').length,5,o.id)
  const revision=reviewNotes[o.id]
- assert(revision&&h.includes(esc(revision[0])),o.id+' review guide')
+ assert(revision&&guideOf(o)&&h.includes(esc(guideOf(o)[2])),o.id+' review guide')
+ assert(solutionData.steps[o.id]?solutionData.steps[o.id].every(e=>h.includes(esc(e))):h.includes(esc(revision[0])),o.id+' worked steps')
+ assert.deepStrictEqual(a,revision[1].map(r=>r[0]),o.id+' different sources')
+ assert.equal(new Set(revision[1].map(r=>r[0])).size,4)
+ for(let v of 'ABCD'){
+  const brief=answerBrief(o,v)
+  if(o.ans!=='#'&&!o.ans.includes(v)){
+   for(const j of v+o.ans)assert(brief.includes(esc(a['ABCD'.indexOf(j)])),o.id+' answer contrast')
+  }
+ }
  for(const [detail,source] of revision[1]){
   assert(h.includes(esc(detail)),o.id+' option detail')
   if(source!==null)assert(h.includes(esc(reviewLawTexts[source][2])),o.id+' cited passage')

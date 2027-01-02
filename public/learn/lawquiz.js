@@ -109,6 +109,8 @@ function lawDashboard(){
  out.innerHTML=titlebar('選擇題題庫','106–115 年 · '+mc.length+' 題 · 每題附 A–D 解析')+
  '<div class="box"><div class="row"><strong>全部考題</strong><button class="primary" onclick="lawChoose(\'all\')">開始練習</button></div><div class="law-metrics"><span>總題數 <b>'+mc.length+'</b></span><span>作答次數 <b>'+stat.n+'</b></span><span>答對率 <b>'+(stat.p===null?'—':stat.p+'%')+'</b></span></div><progress value="'+stat.done+'" max="'+mc.length+'"></progress><small>已作答 '+stat.done+' 題・5 題送分不計答對率</small></div>'+
  `<button class="wide list" onclick="lawChoose('all');lawFilter('新舊法提醒')">新舊法提醒與考題爭點　·　${mc.filter(needsVersion).length} 題　›</button>`+
+ '<button class="wide list open-reader" onclick="readAnswers(true)"><b>逐題詳解</b><small>按年度、科目或考點查題　›</small></button>'+
+ '<button class="wide list" onclick="auditPanel()">年度答案與法規查核　›</button>'+
  '<div class="box"><div class="row"><h3>加強弱點</h3><button onclick="weakDashboard()">常錯題型</button></div><div class="law-quick">'+['mistakes','repeat','saved','mastered','learning'].map(g=>'<button onclick="lawChoose(\''+g+'\')"><b>'+groupQuestions(g).length+'</b><span>'+groupDefs.find(x=>x.id===g).name+'</span></button>').join('')+'</div></div>'+
  (d.session&&!d.session.finished?'<button class="primary wide gap" onclick="renderQ()">接續上次作答</button>':'')+pausedPanel()+
  '<div class="box"><div class="row"><h3>各法規專項練習</h3>'+select('排序',[['normal','法規順序'],['weak','弱點優先'],['size','題數最多']],lawOrder,'lawOrder=this.value;lawDashboard()')+'</div><p class="muted">依解析法源及題幹歸入主要法規，跨法規題只計入一類。其他題目仍保留在總題庫。</p>'+
@@ -139,10 +141,10 @@ function weakDashboard(){
 }
 
 const lawCodes={...Object.fromEntries(passages.map(a=>[a[1],a[0]])),不動產估價師法:'D0060076',不動產經紀業管理條例施行細則:'D0060068',消費者保護法施行細則:'J0170002'}
-function optionPanel(o){
- const a=optionNotes[o.id],r=legacy[o.id],s=d.session,review=typeof reviewNotes!=='undefined'?reviewNotes[o.id]:null
+function optionPanel(o,reader=false){
+ const a=optionNotes[o.id],r=legacy[o.id],s=reader?null:d.session,review=typeof reviewNotes!=='undefined'?reviewNotes[o.id]:null
  if(!a)return '<p>本題請核對原卷和當年答案。</p>'
- let source='<p class="tag">學習狀態：'+mastery(o)+'</p>'+(((typeof reviewed106to111!=="undefined"&&reviewed106to111.has(o.id))||(typeof independentlyReviewed115!=='undefined'&&independentlyReviewed115.has(o.id))||(typeof independentlyReviewed114!=='undefined'&&independentlyReviewed114.has(o.id))||(typeof independentlyReviewed113!=='undefined'&&independentlyReviewed113.has(o.id))||(typeof independentlyReviewed112!=='undefined'&&independentlyReviewed112.has(o.id)))?'<p class="tag">詳解：已逐題校訂</p>':'<p class="tag">詳解：既有解析 · 待逐項複核</p>')
+ let source=examEvidence(o)
  if(typeof versionAudit!=="undefined")source+=versionAudit.panel(o.id)
  else if(revisionFlags[o.id]?.length){source+='<div class="note"><b>法規版本核對提醒</b><p>相關條文於考試同年度或之後有公布異動。未必改變本題答案；歷屆評分依當年更正清冊。新法是否生效須查沿革。</p>'+revisionFlags[o.id].map(([law,num,date,url])=>'<p>'+esc(law)+' 第 '+esc(num)+' 條 · '+esc(date)+' '+link(url,'查閱版本')+'</p>').join('')+(revisionFlags[o.id].some(x=>x[0]==='民法'&&x[1]==='1223')?'<p>115年8月17日公布修正第1223條，明定公布六個月後施行；115年12月28日仍適用原特留分規定。此處引用生效中的舊條文。</p>':'')+'</div>'}
  if(r){
@@ -156,11 +158,12 @@ function optionPanel(o){
   if(r[6]&&(typeof versionAudit==="undefined"||!versionAudit.notes[o.id]))source+='<div class="note"><b>新舊規定與提醒 · 115 年 12 月</b><p>'+esc(r[6])+'</p></div>'
  }
  const next=s&&s.ids[s.at]===o.id&&s.at+1<s.ids.length?'<button class="primary wide gap" onclick="moveQ(1)">下一題 →</button>':''
- return section(4,'A–D 逐項詳解',source+(review?'<div class="note review-focus"><b>解題思路</b><p>'+esc(review[0])+'</p></div>':'')+'<small>以考選部年度更正答案評分，包含否定式問法。相關法條引文已對照官方公布文字；歷屆作答另須核對當時版本。</small>'+[...'ABCD'].map((v,i)=>{
+ const direction=instruction(o)[0]
+ return section(4,'A–D 逐項詳解',guidePanel(o,reader)+[...'ABCD'].map((v,i)=>{
   const valid=o.ans.includes(v),gift=o.ans==='#',mine=s?.answers?.[o.id]===v
   const detail=review?.[1]?.[i], law=detail&&detail[1]!=null?reviewLawTexts[detail[1]]:null
   const pastLaw=law&&typeof versionAudit!=='undefined'?versionAudit.historicalLinks(o.id,law):''
   const evidence=law?'<details class="review-evidence"><summary>'+(pastLaw?'新舊法對讀':'法條對讀')+' · '+esc(law[0])+' 第 '+esc(law[1])+' 條</summary>'+(pastLaw?'<b>考試時適用的版本</b>'+pastLaw+'<b>核對日適用條文節錄</b>':'')+'<p>'+esc(law[2])+'</p>'+link(law[3],'查看完整條文')+'<small>引文依核對日資料整理。歷屆適用版本請參照上方法規沿革。</small>'+'</details>':''
-  return '<div class="choice-explain"><div class="row"><b>'+v+' 選項'+(mine?' · 你的選擇':'')+'</b><span class="answer-status '+(gift?'':valid?'answer-good':'answer-bad')+'">'+(gift?'送分題':valid?'符合題意':'不符合題意')+'</span></div>'+(o.z[i+1]?'<p class="choice-text">'+esc(o.z[i+1])+'</p>':'')+'<p>'+esc(detail?detail[0]:a[i])+'</p>'+evidence+'</div>'
- }).join('')+'<small>解析由築學依原題、年度答案及站內法規資料整理。遇到修法題，請先看考試年度的依據，再比對核對日的條文。若有修法或爭議，請對照考選部原卷、答案及法規沿革。</small>'+next)
+  return '<div class="choice-explain" id="explain-'+v+'" tabindex="-1"><div class="row"><b>'+v+' 選項'+(mine?' · 你的選擇':'')+'</b><span class="answer-status '+(gift?'':valid?'answer-good':'answer-bad')+'">'+(gift?'送分題':direction==='找錯誤敘述'?(valid?'說法有誤 · 應選':'說法正確 · 排除'):valid?'符合題意':'不符合題意')+'</span></div>'+(o.z[i+1]?'<p class="choice-text">'+esc(o.z[i+1])+'</p>':'')+'<p>'+esc(detail?detail[0]:a[i])+'</p>'+pairAnswer(o,v)+evidence+'</div>'
+ }).join('')+afterChoices(o,reader)+source+'<small>解析由築學依原題、年度答案及站內法規資料整理。遇到修法題，請先看考試年度的依據，再比對核對日的條文。若有修法或爭議，請對照考選部原卷、答案及法規沿革。</small>'+next)
 }

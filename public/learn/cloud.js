@@ -21,6 +21,9 @@ function mergeState(base,here,there){
     }
     if(key==='schedule')v=(y?.time||0)>=(z?.time||0)?y:z
     if(key==='plan')v=z||y
+    if(key==='prefs'&&id.startsWith('miss.'))v=(y?.time||0)>=(z?.time||0)?y:z
+    if(key==='prefs'&&(id.startsWith('basics1-')||id.startsWith('basicReview-')))v=Math.max(Number(y)||0,Number(z)||0)
+    if(key==='prefs'&&id.startsWith('lecture.')&&id.endsWith('.done'))v=!!(y||z)
    }
    if(v!==undefined)out[id]=v
   }

@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..')
 for(const dir of ['public/learn','docs/learn']){
  const p=path.join(root,dir),read=f=>fs.readFileSync(path.join(p,f),'utf8')
  const c=vm.createContext({console})
- for(const f of ['bank.js','official-keys.js','explanations.js','legacy.js','review-sources.js',...Array.from({length:5},(_,i)=>'review-'+i+'.js'),'bank-audit.js','review-115.js','review-114.js','review-113.js','review-112.js','review-106-111-civil.js','review-106-111-broker.js','review-106-111-valuation.js','review-106-111-land.js','version-audit.js','review-20261230.js','review-edits.js'])vm.runInContext(read(f),c)
+ for(const f of ['bank.js','official-keys.js','explanations.js','legacy.js','review-sources.js',...Array.from({length:5},(_,i)=>'review-'+i+'.js'),'bank-audit.js','review-115.js','review-114.js','review-113.js','review-112.js','review-106-111-civil.js','review-106-111-broker.js','review-106-111-valuation.js','review-106-111-land.js','version-audit.js','review-20261230.js','review-edits.js','authorities.js','evidence.js','solution-data.js','solutions.js'])vm.runInContext(read(f),c)
  const data=JSON.parse(vm.runInContext('JSON.stringify({papers,reviewNotes,reviewLawTexts,reviewed:[...independentlyReviewed115,...independentlyReviewed114,...independentlyReviewed113,...independentlyReviewed112,...reviewed106to111]})',c))
  const html=read('study.html')
  assert(html.includes('version-audit.js?v=20261230'))

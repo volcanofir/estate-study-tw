@@ -27,6 +27,7 @@ for(const [f,n,t] of atlasData.extra){
  atlasLawIndex.set(k,id)
  for(const q of ids)if(!byId[q].refs.includes(id))byId[q].refs=[...byId[q].refs,id]
 }
+correctedStudyCards()
 const quickSheets=[
  [0,'先判斷交易，再找期限',[['繼承登記','繼承開始起 6 個月內','1123q8'],['未登記公告','逾 1 年未辦，公告 3 個月','1153q24'],['列冊管理','原則 15 年，標售價款另計 10 年','1133q10'],['預售成交','買賣契約簽訂日起 30 日','1123q10'],['登記補正','接到通知日起 15 日內','1123q15']]],
  [0,'持有、移轉與稅率',[['自用地價稅','符合要件按 2‰，屬持有稅','1143q24'],['自用土增稅','優惠 10%，稅基為漲價總數額','1123q2'],['契稅','買賣與贈與 6%、典權 4%、交換與分割 2%','1143q14'],['房地合一 2.0','境內居住個人一般交易依 2、5、10 年分 45%、35%、20%、15%','1123q23']]],
@@ -84,7 +85,7 @@ function atlasOpen(id){
  out.innerHTML='<div class="row"><button onclick="library(subj,topicQuery)">← 觀念地圖</button><small>'+short[m.s]+'　'+(pos+1)+' / '+group.length+'</small></div>'+
  '<div class="box atlas-page"><small>'+hname(m.o)+'</small><h1>'+m.title+'</h1><div class="atlas-actions"><button onclick="atlasPlay(\''+id+'\',0)">▷ 播放直式導讀</button><button onclick="atlasPractice(\''+id+'\')" class="primary">'+(m.o.w?'練習作文':'挑戰原題')+' →</button></div><div id="atlas-player"></div><div id="atlas-flow">'+atlasParts(m).map(([t,b],i)=>'<div class="atlas-node tone'+i+'"><strong>'+t+'</strong><p>'+esc(b)+'</p></div>').join('')+'</div>'+
  (m.o.w?'':'<details><summary>逐項辨析 · 含原題答案</summary><p>'+esc(m.o.z[0])+'</p>'+m.notes.map(([v],j)=>'<p><b>'+('ABCD'[j])+'　'+esc(m.o.z[j+1])+'</b><br>'+esc(v)+'</p>').join('')+'<b>考選部答案　'+esc(m.o.ans)+'</b></details>')+
- (refs.length?'<h3>法條對照</h3>'+refs.map(k=>{const [law,n,b,u]=atlasSources.get(k);return '<details><summary>'+law+' §'+n+'</summary><p class="rule">'+esc(b)+'</p>'+link(u,'核對現行條文')+'</details>'}).join(''):'')+
+ (refs.length?'<h3>法條對照</h3>'+refs.map(k=>{const [law,n,b,u]=atlasSources.get(k);return '<details><summary>'+law+' §'+n+'</summary><p class="rule">'+esc(b)+'</p>'+link(u,'核對官方條文')+(k==='民法|1223'?reserveNotice():'')+'</details>'}).join(''):'')+
  (related.length?'<h3>同條文延伸練習</h3>'+related.map(q=>item(byId[q])).join(''):'')+
  '<div class="row foot"><button onclick="flip(\'prefs\',\''+key+'\');this.textContent=d.prefs[\''+key+'\']?\'已讀 ✓\':\'標記已讀\'">'+(d.prefs[key]?'已讀 ✓':'標記已讀')+'</button>'+(next?'<button onclick="atlasOpen(\''+next.id+'\')">下一張 →</button>':'<button onclick="library(subj)">回目錄</button>')+'</div></div>'
 }

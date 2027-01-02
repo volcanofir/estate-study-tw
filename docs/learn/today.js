@@ -39,9 +39,9 @@ function home(){
  g[2]=Math.min(g[2],due().length+got[2])
  let total=g.reduce((a,b)=>a+b),n=g.reduce((a,v,j)=>a+Math.min(v,got[j]),0),percent=Math.round(n/total*100),next=g.findIndex((v,j)=>v>got[j])
  let names=['閱讀觀念卡','練習歷屆試題','複習到期錯題','寫一題申論或作文'],sub=[units[p.lesson.find(i=>!d.log[now+':read:u'+i])??p.lesson[0]].t,'依各科作答紀錄安排',due().length?'優先練習最早到期的題目':'今天沒有待複習的題目',byId[p.writing].h[0]]
- out.innerHTML=`<div class="row bar"><b>${now.replaceAll('-',' / ')}</b><button class="sync" data-sync onclick="accountPanel()">${cloudStatus}</button></div>${basicsHome()}<h2 class="basic-advanced">進階備考 · 每日練習</h2><div class="hero daily">${art}<div class="flex"><span class="pill">116 年備考</span>今日主題 · ${short[p.s]}</div><h1>${next<0?'今日任務已完成':'今天練習'+short[p.s]}</h1><div class="meter"><progress max="100" value="${percent}"></progress> ${percent}%</div><button onclick="${next<0?'archive()':'doTask('+next+')'}">${next<0?'自由練習':n?'繼續任務':'開始任務'}　→</button></div>
+ out.innerHTML=`<div class="row bar"><b>${now.replaceAll('-',' / ')}</b><button class="sync" data-sync onclick="accountPanel()">${cloudStatus}</button></div>${basicsHome()}${coursePace()}<h2 class="basic-advanced">進階備考 · 每日練習</h2><div class="hero daily">${art}<div class="flex"><span class="pill">116 年備考</span>今日主題 · ${short[p.s]}</div><h1>${next<0?'今日任務已完成':'今天練習'+short[p.s]}</h1><div class="meter"><progress max="100" value="${percent}"></progress> ${percent}%</div><button onclick="${next<0?'archive()':'doTask('+next+')'}">${next<0?'自由練習':n?'繼續任務':'開始任務'}　→</button></div>
  ${d.session&&!d.session.finished?'<button class="wide gap active" onclick="renderQ()">接續作答 · '+(d.session.at+1)+' / '+d.session.ids.length+' 題 →</button>':''}
- <button class="wide gap active" onclick="cinema(Math.max(0,cards.findIndex(x=>!d.done[x.id])))">▷　影音微課　·　25 堂字幕短片　›</button>
+ <button class="wide gap active" onclick="cinema(Math.max(0,cards.findIndex(x=>!d.done[x.id])))">▷　案例微課　·　25 支字幕短片　›</button>
  <div class="box"><div class="row"><h3>今日任務</h3>${select('每日時間',Object.keys(modes).map(t=>[t,t]),d.prefs.pace||'25 分鐘','d.prefs.pace=this.value;save();home()')}</div>
  ${names.map((t,i)=>i===3&&!g[i]?'':`<button class="wide row list todo" onclick="doTask(${i})"><i class="${got[i]>=g[i]?'done':''}">${icon(got[i]>=g[i]?11:[0,1,2,7][i])}</i><span>${t}<small>${sub[i]}</small></span><b>${Math.min(got[i],g[i])} / ${g[i]}　›</b></button>`).join('')}
  <small>每天依台灣時間更新。當天不同題目各算一次，所有科目都列入進度。</small></div>
@@ -74,7 +74,7 @@ function scoreMock(points){
 function cinema(i){
  header(0)
  let c=cards[i]
- out.innerHTML=titlebar('影音微課','25 堂字幕短片 · 可用播放器全螢幕觀看，語音朗讀在觀念卡內。')+
+ out.innerHTML=titlebar('案例微課','25 支字幕短片 · 可用播放器全螢幕觀看，語音朗讀在觀念卡內。')+basicsButton('切換到 150 堂旁白課程','filmMenu()')+
  '<div class="box"><div class="row"><strong>'+no(i)+'　'+c.t+'</strong><button onclick="home()">回今日</button></div>'+
  '<video style="display:block;width:100%;max-height:61vh;background:#152c49;margin:16px auto;border-radius:16px;aspect-ratio:3/4" aria-label="'+c.t+'" src="clips/'+i+'.mp4" controls playsinline preload="auto" onended="filmDone('+i+')"></video>'+
  '<div class="row"><button onclick="read('+i+')">朗讀與例題</button><a download href="clips/'+i+'.mp4">下載 MP4</a><button class="primary" onclick="'+(i===19?'home()':'cinema('+(i+1)+')')+'">'+(i===19?'回今日':'下一堂 →')+'</button></div></div>'+

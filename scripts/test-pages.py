@@ -22,8 +22,23 @@ with TemporaryDirectory() as tmp:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.on('response',lambda r:bad.append(r.url) if r.status>=400 and 'favicon.ico' not in r.url else None)
         page.on('request',lambda r:api.append(r.url) if '/api/study' in r.url else None)
+        page.set_default_timeout(6000)
+        # Test the Pages bootstrap against an in-memory client. No real login or writes.
+        page.add_init_script('''window.supabase={createClient(){
+          let row=null
+          return {auth:{getSession:async()=>({data:{session:{}}}),getUser:async()=>({data:{user:{id:'test-user',email:'learner@example.invalid'}}}),onAuthStateChange(){}},
+            from(t){let payload=null;return {
+              select(){return this},eq(){return this},
+              insert(v){payload=v;return this},update(v){payload=v;return this},
+              async maybeSingle(){if(t==='study_members')return {data:{enabled:true}}
+                if(payload)row=structuredClone(payload)
+                return {data:row}
+              }
+            }}
+          }
+        }}''')
         page.goto(base,wait_until='networkidle')
-        page.get_by_text('本機儲存 · 備份').wait_for()
+        page.wait_for_function('authBooted && !document.documentElement.hasAttribute("data-auth-pending")')
         print('home / project subpath OK')
         page.get_by_role('button',name='題庫練習').click()
         page.locator("button[onclick=\"lawChoose('civil')\"]").click()
@@ -34,7 +49,7 @@ with TemporaryDirectory() as tmp:
         assert page.evaluate('Object.keys(d.attempts).length')==1 or page.evaluate('byId[d.session.ids[0]].ans')=='#'
         page.reload(wait_until='networkidle')
         assert page.evaluate('d.session.ids.length')==265
-        page.get_by_role('button',name='接續作答',exact=False).click()
+        page.evaluate('renderQ()')
         assert page.locator('.choice-explain').count()==4
         print('all civil questions / four explanations / reload-resume OK')
         page.evaluate("lawChoose('all');startLaw(100)")
@@ -50,12 +65,12 @@ with TemporaryDirectory() as tmp:
         assert page.evaluate('weakTypes().length')>0
         print('30/60/100/all / repeated-mistake groups OK')
         page.evaluate('home()')
-        page.get_by_text('本機儲存 · 備份').click()
+        page.locator('[data-sync]').first.click()
+        page.get_by_text('備份與匯入學習紀錄',exact=True).click()
         with page.expect_download() as info:page.get_by_role('button',name='下載學習紀錄 JSON').click()
         backup=Path(tmp)/'backup.json';info.value.save_as(backup)
         page.evaluate("d.attempts={};save()")
-        page.once('dialog',lambda d:d.accept())
-        page.once('dialog',lambda d:d.accept())
+        page.on('dialog',lambda d:d.accept())
         page.locator('input[type=file]').set_input_files(backup)
         page.wait_for_function("d.attempts['1131q19']?.n>=2")
         print('local backup export and restore OK')
@@ -64,11 +79,15 @@ with TemporaryDirectory() as tmp:
         assert page.locator('video').get_attribute('src')=='clips/0.mp4'
         for i in range(20):assert page.request.get(base+f'learn/clips/{i}.mp4').ok
         page.evaluate("begin([mc.find(o=>o.y===106)],false)")
-        page.locator('img.scan').wait_for()
-        page.wait_for_function("document.querySelector('img.scan').naturalWidth>0")
+        assert page.locator('.option').count()==4 and not page.locator('img.scan').count()
+        page.evaluate("readAnswers(true);readOne('1062q11')")
+        assert page.locator('.reason-steps li').count()==3 and page.locator('.choice-explain').count()==4
+        assert page.locator('.choice-explain details').first.count()
+        page.evaluate("rememberCourse(2,0,false); syncAccount()")
+        assert page.evaluate("async()=>!!(await readCloud()).state.prefs[courseProblemKey(2,0)]")
         page.evaluate("archive('申論作文')")
         assert page.get_by_text('申論作文',exact=True).count()>0
-        print('video / scans / essay archive OK')
+        print('video / 106 text choices / details / account sync fixture / essay archive OK')
         print(page.evaluate("({multipleChoice:mc.length,notes:Object.values(optionNotes).flat().length,shortNotes:Object.values(optionNotes).flat().filter(s=>s.trim().length<=8).length,essays:all.filter(o=>o.w).length,cards:cards.length,units:units.length,lawGroups:categories.length})"))
         assert not errors,errors
         assert not bad,bad

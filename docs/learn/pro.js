@@ -25,10 +25,10 @@ function excerpt(i){let u=units[i];return `<details><summary>${u.t} · ${u.f} §
 function unitQuestions(i){return all.filter(o=>!o.w&&o.refs.includes(i))}
 function practiceUnit(i){return begin(unitQuestions(i),false)}
 function retryMistakes(){return begin(all.filter(o=>!o.w&&d.attempts[o.id]?.ok===false),false)}
-function unit(i){d.lastUnit=i;save();let u=units[i];subj=u.s;header(0)
+function unit(i){correctedStudyCards();d.lastUnit=i;save();let u=units[i];subj=u.s;header(0)
 let qs=unitQuestions(i),ws=all.filter(o=>o.w&&o.refs.includes(i))
 let parts=u.b.split('\n'),tokens=[...new Set(u.b.match(/(?:百分之|千分之)?[一二三四五六七八九十百千萬零兩]+(?:個月|年|日|人|小時|倍|萬元|公尺|公畝)/g)||[])].filter(x=>x.length>=2).slice(0,8)
-out.innerHTML=`<button onclick="library(subj,topicQuery)">← 觀念目錄</button>`+titlebar(u.t,u.f+' §'+u.n)+section(4,'考點導讀',u.a)+section(5,u.snippet?'法條摘錄':'法條原文',`<p class="rule">${esc(u.b)}</p><p>${link(u.u,'全國法規資料庫')}　<small>公式、附表及修法以原文為準</small></p>`,'#126f63','#e2f5f0')+
+out.innerHTML=`<button onclick="library(subj,topicQuery)">← 觀念目錄</button>`+titlebar(u.t,u.f+' §'+u.n)+section(4,'考點導讀',u.a)+(u.f==='民法'&&u.n==='1223'?section(5,'特留分 · 新舊條文',legalBody(reserveIndex)):section(5,u.snippet?'法條摘錄':'法條原文',`<p class="rule">${esc(u.b)}</p><p>${link(u.u,'全國法規資料庫')}　<small>公式、附表及修法以原文為準</small></p>`,'#126f63','#e2f5f0'))+
 (tokens.length?section(6,'條文數字',tokens.map(x=>'<span class="num">'+x+'</span>').join('')+'<p><small>回到原文，說出各數字的適用對象與起算點。</small></p>','#ae5215','#fff1da'):'')+
 section(1,'遮住原文，試著回想',`<p>${esc((parts.length>1?parts[0]:u.b.slice(0,Math.ceil(u.b.length/2))).slice(0,95))}……</p><details><summary>展開核對</summary><p class="rule">${esc(u.b)}</p></details>`)+
 section(7,'相關考古題',`<small>依文字比對推薦，可能涉及其他條文。</small>${qs.length?`<p><button class="primary" onclick="practiceUnit(${i})">練習 ${qs.length} 題</button></p>`:''}${ws.slice(-4).reverse().map(item).join('')}${!qs.length&&!ws.length?'<button onclick="ss=subj;archive()">開啟本科歷屆試卷</button>':''}`)+
@@ -104,8 +104,8 @@ let sec=Math.ceil((s.end-Date.now())/1000);if(sec<=0)return submit();$('#clock')
 function renderQ(){header(4);let s=d.session,o=byId[s.ids[s.at]],x=s.answers[o.id],p=papers[o.k],show=s.finished||(!s.end&&x),timed=s.end&&!s.finished
 out.innerHTML=`<div class="box"><div class="row"><button onclick="d.session.law?lawChoose(d.session.law):archive('套卷')">← 回題庫</button><small>${s.at+1} / ${s.ids.length}</small>${timed?'<b id="clock"></b>':''}${bookmark(o)}</div><progress value="${s.at+1}" max="${s.ids.length}"></progress><p class="tag">${hname(o)}${s.finished?' · 檢討':''}</p>
 ${'<p><b>'+esc(o.z[0])+'</b></p>'}
-${[...'ABCD'].map((v,i)=>`<button onclick="pick('${v}')" ${show?'disabled':''} class="option wide ${show?(o.ans.includes(v)?'good':x===v?'bad':''):x===v?'active':''}"><b>${v}</b>${esc(o.z[i+1]||'')} ${v===x?' ✓':''}</button>`).join('')}
-${show?`<div class="note"><b>${o.ans==='#'?'官方一律給分，排除於正確率':(x?(o.ans.includes(x)?'答對了':'答錯了'):'未作答')+' · 官方答案 '+o.ans.split('').join(' 或 ')}</b><p>${legacy[o.id]?esc(legacy[o.id][1]):o.tip?'【築學解析】'+o.tip:o.ans==='#'?'該題已更正，不列入錯題。':o.ans==='BC'?'依更正清冊，選 B 或 C 均可得分。':/錯誤|何者非|不正確|有誤|何者不是|不屬於|不包括/.test(o.z[0])?'這是反向題。請先圈出否定詞，正解指的是應排除的選項。':'核對題目中的主體、條件與例外，試著說出排除其他選項的原因。'}</p>${!legacy[o.id]&&!o.tip&&o.refs.length?'<p>複習方向 · '+units[o.refs[0]].a+'</p><small>依文字推薦，請用下方條文交叉核對。</small>':''}</div>`:''}
+${[...'ABCD'].map((v,i)=>`<button onclick="pick('${v}')" ${show?'disabled':''} class="option wide ${show?(o.ans.includes(v)?'good':x===v?'bad':''):x===v?'active':''}"><b>${v}</b>${esc(o.z[i+1]||'')} ${v===x?'（你的選擇）':''}</button>`).join('')}
+${show?answerBrief(o,x):''}
 <div class="row gap"><button onclick="moveQ(-1)" ${s.at?'':'disabled'}>上一題</button>${s.at+1<s.ids.length?`<button class="primary" onclick="moveQ(1)" ${!timed&&!show?'disabled':''}>下一題 →</button>`:`<button class="primary" onclick="submit(true)" ${!timed&&!show?'disabled':''}>${s.finished?'回成績':'交卷'}</button>`}</div>
 ${timed||s.finished?'<div class="tabs">'+s.ids.map((id,j)=>'<button class="'+(j===s.at?'active':s.answers[id]?'good':'')+'" onclick="moveQ('+(j-s.at)+')">'+(j+1)+'</button>').join('')+'</div>':''}
 ${!timed?link(p.url,'原始試卷')+link(p.key,'答案清冊'):''}<p><small>依當年度答案判定。法規、題型可能變動，公式及圖表請以原卷為準。</small></p></div>`+(show?optionPanel(o)+(legacy[o.id]?'':lawPanel(o)+refs(o)):'')

@@ -4,11 +4,11 @@ const basicsLessons=[
 ['deal','簽了約，房子就算我的嗎？','1151q10','民法第 345、758 條',
 ['先看雙方答應了什麼','小晴看中一間公寓。屋主答應賣這一戶，小晴同意付 1,200 萬元。雙方對買的是什麼、價錢是多少達成合意，買賣契約原則上就成立。這時買方可以要求賣方依約辦理移轉。'],
 ['再看所有權移轉了沒','所有權就是法律上這間房子歸誰。一般房屋買賣還要有書面的物權移轉約定，並完成所有權移轉登記，俗稱過戶。拿到鑰匙表示能進屋，不能單靠它判斷誰是所有人。'],
-['畫一條時間線','週一簽買賣契約，週三付清，週五辦妥移轉登記。若問週三誰負有交屋義務，看契約；若問買方何時取得所有權，圈週五。'],
+['畫一條時間線','週一簽買賣契約，週三付清，週五辦妥移轉登記。若問誰負有交屋義務，看契約；若問買方何時取得所有權，圈週五。'],
 ['屋主和小晴已談定房子與價格，原則上先成立什麼？','買賣契約','移轉登記',0,'雙方合意會產生依約履行的義務。移轉登記還要向地政機關辦理。'],
 ['只拿到鑰匙，能確定已過戶嗎？','能','不能',1,'交屋與過戶可以在不同日期，判斷所有權須核對移轉登記。'],
 ['照上面的時間線，小晴何時取得所有權？','週三付清時','週五登記完成時',1,'房款付清是履行付款義務，本例週五才完成所有權移轉。']],
-['share','持分一半，是哪一半？','1151q1','民法第 817、818、819 條',
+['share','持分一半，是哪一半？','1151q1','民法第 817 至 820 條',
 ['一間房也能有兩位主人','兄妹共同買下一間房，各登記二分之一，叫做分別共有。每個人擁有的比例叫應有部分，口語常說持分。分母是整間房子。'],
 ['位置和比例分開看','持分描述權利比例。哥哥想專用前房、妹妹想專用後房，可以另約定使用方式，稱為分管。光看持分，無法辨認哪間房由誰專用。'],
 ['先圈出要賣的範圍','哥哥說要賣「自己的持分」，一般可以自行處分自己的應有部分，還要留意優先購買等規定。若想賣「整間房」，民法原則要全體同意，另有土地法特別規定時再查例外。'],
@@ -179,7 +179,7 @@ function basicsHome(){
  const n=basicsDone(),i=basicsNext()
  return '<section class="hero basic-hero">'+art+'<div class="flex"><span class="pill">零基礎課程</span>已完成 '+n+' / '+basicsLessons.length+' 堂</div>'+
  '<h1>'+(i<0?'全部課程都學完了！':basicsLessons[i][1])+'</h1><div class="basic-caption">'+(i<0?'回顧各章，或往下挑戰歷屆試題':'第 '+(basicsChapter(i)+1)+' 章 · '+basicsChapters[basicsChapter(i)]+'<br>先看例子，再做 3 題複習')+'</div>'+
- '<progress max="'+basicsLessons.length+'" value="'+n+'"></progress><div class="basic-actions">'+(i<0?'':basicsButton(basicsStep(i)||n?'繼續上課 →':'從第一課開始 →','basicsOpen('+i+')'))+basicsButton('課程目錄','basicsIndex()')+'</div></section>'
+ '<progress max="'+basicsLessons.length+'" value="'+n+'"></progress><div class="basic-actions">'+(i<0?'':basicsButton(basicsStep(i)||n?'繼續上課 →':'從第一課開始 →','basicsOpen('+i+')'))+basicsButton('課程目錄','basicsIndex()')+(i<0?'':basicsButton('▷ 影片','playLecture('+i+')'))+'</div></section>'
 }
 let basicsFilter='全部',basicsQuery=''
 function basicsIndex(reset=false){
@@ -198,7 +198,7 @@ function basicsList(){
   if(!ids.length)return ''
   const done=group.filter(i=>basicsStep(i)===6).length
   return '<details class="box basic-chapter" '+(basicsQuery||next===c||basicsFilter!=='全部'?'open':'')+'><summary><small>'+subject+'　·　第 '+(c+1)+' 章　'+(basicsPassed(c)?'✓ 已完成':done+' / '+group.length+' 堂')+'</small><b>'+name+'</b></summary><p class="basic-aim">'+basicsAims[c]+'</p>'+
-   ids.map(i=>'<button class="list wide" onclick="basicsOpen('+i+')"><small>第 '+(i+1)+' 堂 · '+(basicsStep(i)===6?'已完成，可重讀':basicsStep(i)>=3?'複習第 '+(basicsStep(i)-2)+' 題':basicsStep(i)?'閱讀中':'尚未開始')+'</small>'+basicsLessons[i][1]+'　›</button>').join('')+basicsReviewButton(c)+'</details>'
+   ids.map(i=>'<div class="lecture-row"><button class="list wide" onclick="basicsOpen('+i+')"><small>第 '+(i+1)+' 堂 · '+(basicsStep(i)===6?'已完成，可重讀':basicsStep(i)>=3?'複習第 '+(basicsStep(i)-2)+' 題':basicsStep(i)?'閱讀中':'尚未開始')+'</small>'+basicsLessons[i][1]+'　›</button>'+filmLink(i,true)+'</div>').join('')+basicsReviewButton(c)+'</details>'
  }).join('')||'<div class="box">沒有符合的課程。'+basicsButton('清除篩選','basicsIndex(true)')+'</div>'
 }
 function basicsOpen(i){basicsShow(i,basicsStep(i)===6?0:basicsStep(i))}
@@ -219,6 +219,7 @@ function basicsDrill(c,k,choice=-1){
  }
  if(choice<0&&d.prefs[key]!==n){d.prefs[key]=k;save()}
  const j=(k*5+c)%n,[term,def,i]=deck[j],ok=choice===j
+ if(choice>=0)rememberCourse(i,3+j%2,ok)
  const options=[j]
  for(let t=1;t<n&&options.length<4;t++){
   const idx=(j+t*7)%n
@@ -247,16 +248,17 @@ function basicsShow(i,k,answer=-1){
   out.innerHTML=top+titlebar(next<0?'全部課程完成！':passed?'第 '+(c+1)+' 章完成！':'這一堂完成了！','複習 3 / 3 答對 · 累計 '+basicsDone()+' / '+basicsLessons.length+' 堂')+
    '<div class="box basic-page"><h2>'+lesson[1]+'</h2><p>'+(i<12?lesson[6][1]:lesson[9][4])+'</p>'+
    (next>=0?basicsButton('下一堂 · '+basicsLessons[next][1]+' →','basicsOpen('+next+')',true):basicsButton('回顧所有章節','basicsIndex()',true))+
-   (passed?basicsReviewButton(c):'')+'<h3>想再多學一點？</h3>'+basicsButton(i===3?'看特留分法條與相關考古題':'看延伸地圖與歷屆試題',more)+go('重讀本課',0)+'</div>'
+   (passed?basicsReviewButton(c):'')+courseEvidence(i)+'<h3>想再多學一點？</h3>'+basicsButton(i===3?'看特留分法條與相關考古題':'看延伸地圖與歷屆試題',more)+go('重讀本課',0)+'</div>'
   return
  }
  let body=''
  if(reading){
   const [title,copy]=lesson[k+4]
-  body=(k===0&&basicsGroups[c][0]===i?'<div class="basic-tip"><b>這章要學什麼？</b><br>'+basicsAims[c]+'</div>':'')+'<small>'+['認識名詞','拆解觀念','跟著做一次'][k]+'　·　閱讀 '+(k+1)+' / 3</small><h2>'+title+'</h2><p>'+copy+'</p>'+
+  body=filmLink(i)+(k===0&&basicsGroups[c][0]===i?'<div class="basic-tip"><b>這章要學什麼？</b><br>'+basicsAims[c]+'</div>':'')+'<small>'+['認識名詞','拆解觀念','跟著做一次'][k]+'　·　閱讀 '+(k+1)+' / 3</small><h2>'+title+'</h2><p>'+copy+'</p>'+
    (i>=12&&k===2?'<details class="worked" open><summary>解題示範</summary><p><b>'+lesson[9][1+lesson[9][3]]+'</b></p><p>'+lesson[9][4]+'</p></details>':'')+
-   '<div class="basic-tip"><b>延伸閱讀</b><br>'+lesson[3]+'</div>'+go(k===2?'讀完了，開始 3 題複習 →':'下一段 · '+lesson[k+5][0]+' →',k+1,true)+(k?go('上一段',k-1):'')
+   '<div class="basic-tip"><b>延伸閱讀</b><br>'+lesson[3]+'</div>'+courseEvidence(i)+go(k===2?'讀完了，開始 3 題複習 →':'下一段 · '+lesson[k+5][0]+' →',k+1,true)+(k?go('上一段',k-1):'')
  }else{
+  if(answer>=0)rememberCourse(i,k-3,answer===lesson[k+4][3])
   const recap=i<12?lesson[k+1]:k===5?['解題示範',lesson[9][4]]:lesson[5]
   const [q,a,b,right,why]=lesson[k+4],answered=answer!==-1,ok=right===answer
   body='<small>課後複習　'+(k-2)+' / 3</small><h2>'+q+'</h2>'+
