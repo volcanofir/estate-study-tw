@@ -93,4 +93,39 @@ begin([m],false);pick('B');assert.equal(d.attempts[m.id].mastery,3)
 begin([m],false);pick('A');assert.equal(mastery(m),'待加強');assert(groupQuestions('repeat').includes(m))
 assert.equal(mc.filter(o=>needsVersion(o)).length,97)
 console.log('flow OK; corrected key and mastery OK')
+// Ensure browsing and answer comparisons never overwrite graded work.
+{
+readAnswers(true)
+assert(visibleAnswers.length===1100)
+const prior=JSON.stringify(capture())
+const stats={};let files=0, references=0
+for(const q of visibleAnswers){
+ const h=instruction(q)[0]
+ stats[h]=(stats[h]||0)+1
+ readOne(q.id)
+ const answer=out.innerHTML
+ assert.equal(answer.split('class="choice-explain"').length,5)
+ assert(answer.includes(esc(guideOf(q)[2])))
+ assert(!answer.includes('undefined'))
+ assert.equal(answer.split('和採計答案比較').length-1,q.ans==='#'?0:4-q.ans.length)
+ assert.equal(answer.split('另一個也給分的答案').length-1,q.ans.length>1?2:0)
+ for(const [i,explain] of optionNotes[q.id].entries())assert(answer.includes(esc(explain)))
+ assert(optionNotes[q.id].every(note=>note.trim().length>27),q.id)
+ const [lesson]=guideOf(q)
+ assert(answer.includes(esc(basicsLessons[lesson][1])))
+ assert(fs.existsSync(filmFile(lesson)))
+ if(solutionData.steps[q.id])files++
+ if(q.ans!=='#')for(const a of 'ABCD'){
+  tryOriginal(q.id,true,a)
+  assert(out.innerHTML.includes(esc(optionNotes[q.id]['ABCD'.indexOf(a)])))
+  assert.equal(out.innerHTML.includes('答對了'),q.ans.includes(a))
+  references++
+ }
+}
+assert.equal(JSON.stringify(capture()),prior)
+console.log({stats,files,references})
+
+assert.equal(references,4380)
+assert.equal(files,Object.keys(solutionData.steps).length)
+}
 `,ctx)
